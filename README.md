@@ -3,7 +3,7 @@
 Shows a repeater with the observer firmware as a device in Home Assistant. Home Assistant asks the
 repeater directly over your home network. No MQTT, no cloud and no companion radio are needed.
 
-![Overview](images/ha-overview.jpg)
+![Overview](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-overview.jpg)
 
 <p align="center">
   <a href="https://buymeacoffee.com/bmks"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support%20MeshCore%20Observer-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
@@ -12,7 +12,7 @@ repeater directly over your home network. No MQTT, no cloud and no companion rad
 You need:
 
 - a repeater whose firmware has the *Smart home* page (for now the Wio-LR2021 Dev Kit MQTT observer)
-- Home Assistant 2025.8 or newer, on the same network
+- Home Assistant 2025.8 or newer, on the same network (the icon is shown from 2026.3 on)
 
 ## Setting up
 
@@ -43,8 +43,8 @@ Administrators can also set the light and the screen there. It is made for repea
 
 | | |
 |---|---|
-| ![Live packets](images/ha-live.jpg) | ![Map](images/ha-map.jpg) |
-| ![Network](images/ha-network.jpg) | ![Nodes](images/ha-nodes.jpg) |
+| ![Live packets](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-live.jpg) | ![Map](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-map.jpg) |
+| ![Network](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-network.jpg) | ![Nodes](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-nodes.jpg) |
 
 *All pictures come from a simulator. Names, positions and values are invented.*
 
