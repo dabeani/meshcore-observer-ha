@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- the map server wants to know which site asks; Home Assistant sends nothing by default -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{margin:0;background:#090e16;color:#e8eef7;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+p{margin:0}button,select,input{font-family:inherit}.hide{display:none!important}
+#tabs{display:none}
+canvas{width:100%;display:block}
+input:not([type=range]){font-size:14px;padding:9px 13px;border:1px solid #22304a;border-radius:99px;outline:0}
+input:not([type=range]):focus{border-color:#338ced!important;box-shadow:0 0 0 3px #338ced33}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;transition:.25s;pointer-events:none;background:#152031;border:1px solid #3d5680;border-radius:99px;padding:9px 18px;font-weight:600;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#t-statistics{min-height:100vh;border:0!important;border-radius:0!important;padding:14px 18px 28px!important}
+#t-statistics>*{max-width:1500px;margin-left:auto!important;margin-right:auto!important}
+.sx-top h3{display:none}                       /* the bar above has the name */
+.sx-top{margin-bottom:8px!important}
+.sx-nav{position:sticky;top:8px;z-index:20;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0006}
+.sx-c,.sx-t{box-shadow:0 1px 0 #ffffff0a inset,0 10px 30px #0004;transition:border-color .2s,transform .2s}
+.sx-t:hover{border-color:#3d5680;transform:translateY(-2px)}
+@media(max-width:520px){#t-statistics{padding:10px 10px 24px!important}}
+@media(prefers-reduced-motion:reduce){.sx-t:hover{transform:none}}
+</style></head><body>
+<div id="tabs"><button class="on" data-t="statistics"></button></div><div id="t-statistics"></div><div id="toast" role="status"></div>
+<script>document.write("<script src=\"host.js"+location.search+"\"><\/script>")</script>
+</body></html>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any
 
@@ -32,12 +33,13 @@ class NodeApi:
 
     def __init__(self, session: aiohttp.ClientSession, host: str, key: str) -> None:
         self._session = session
+        self._one = asyncio.Lock()
         self._url = f"http://{host}/api/home"
         self._headers = {"Authorization": f"Bearer {key.strip()}"}
 
     async def _request(self, method: str, params: dict[str, str]) -> dict[str, Any]:
         try:
-            async with self._session.request(
+            async with self._one, self._session.request(
                 method, self._url, params=params, headers=self._headers, timeout=TIMEOUT, allow_redirects=False
             ) as res:
                 body = await res.read()
@@ -57,7 +59,7 @@ class NodeApi:
         return data
 
     async def get(self, part: str, since: int = 0) -> dict[str, Any]:
-        """One of the parts state, live, nodes, history."""
+        """One of the parts state, live, nodes, history, flows."""
         params = {"part": part}
         if since:
             params["since"] = str(since)

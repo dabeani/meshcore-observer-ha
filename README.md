@@ -3,6 +3,12 @@
 Shows a repeater with the observer firmware as a device in Home Assistant. Home Assistant asks the
 repeater directly over your home network. No MQTT, no cloud and no companion radio are needed.
 
+![Overview](images/ha-overview.jpg)
+
+<p align="center">
+  <a href="https://buymeacoffee.com/bmks"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support%20MeshCore%20Observer-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
 You need:
 
 - a repeater whose firmware has the *Smart home* page (for now the Wio-LR2021 Dev Kit MQTT observer)
@@ -29,7 +35,24 @@ Docker container without host networking.
 Leave *Start the web portal at boot* switched on in the portal, because Home Assistant uses the same
 web server.
 
-## What you get
+## The page in the sidebar
+
+*MeshCore* appears in the sidebar as soon as a repeater is set up. It shows how the mesh is doing, every packet
+as it arrives, a map, the network, all nodes, airtime, radio and device, in English, German, Slovak or Hungarian.
+Administrators can also set the light and the screen there. It is made for repeaters, so there are no messages.
+
+| | |
+|---|---|
+| ![Live packets](images/ha-live.jpg) | ![Map](images/ha-map.jpg) |
+| ![Network](images/ha-network.jpg) | ![Nodes](images/ha-nodes.jpg) |
+
+*All pictures come from a simulator. Names, positions and values are invented.*
+
+*Replay* and the exact position of the repeater need the *Latest build* of the [firmware](https://github.com/dabeani/meshcore-observer/releases). With an older one
+the map is centred on the location set in Home Assistant. The map pictures come from OpenStreetMap; without
+internet the page shows a radar instead.
+
+## What else you get
 
 - **Device:** battery, chip temperature, WiFi signal, memory, last restart and its reason, MQTT connections
 - **Radio:** noise floor, signal, settings, results of the channel check
@@ -44,6 +67,9 @@ Values are read every 30 seconds, the node list and the values per hour every 5 
 
 Under *Configure* you can show the heard nodes on the map. Add `meshcore_observer` as a geolocation
 source to the map card. You can also switch off the sensors for the signal of each neighbour.
+
+The sensors for the latest packet per spreading factor and for the latest node are off by default, because
+Home Assistant would write every change into its activity list. You can switch them on under *Configure* as well.
 
 ## Security
 

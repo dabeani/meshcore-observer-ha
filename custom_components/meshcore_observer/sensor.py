@@ -13,10 +13,11 @@ from homeassistant.const import (
     UnitOfPower, UnitOfPressure, UnitOfTemperature, UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import model
-from .const import CONF_NEIGHBOURS
+from .const import CONF_ACTIVITY, CONF_NEIGHBOURS
 from .coordinator import NodeCoordinator, NodeEntry
 from .entity import NodeEntity
 
@@ -129,13 +130,25 @@ SENSORS: dict[str, Kind] = {
 }
 
 
+# They change with nearly every packet and have no unit, so Home Assistant writes each change
+# into its activity list. Only created when the option is on.
+CHATTY = {"sf_last", "node_latest"}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: NodeEntry, add: AddConfigEntryEntitiesCallback) -> None:
     coordinator, known = entry.runtime_data, set()
+    left_out = set() if entry.options.get(CONF_ACTIVITY, False) else set(CHATTY)
+    if not entry.options.get(CONF_NEIGHBOURS, True):
+        left_out.add("neighbour_snr")
+    registry, gone = er.async_get(hass), tuple(f"{entry.unique_id}_{what}" for what in left_out)
+    for old in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if old.domain == "sensor" and old.unique_id.startswith(gone):
+            registry.async_remove(old.entity_id)        # created earlier, with the option on
 
     @callback
     def add_new() -> None:
         """Also later on: a new SF, a newly heard neighbour, a sensor that was plugged in."""
-        fresh = [k for k in coordinator.data if k not in known and (k[0] != "neighbour_snr" or entry.options.get(CONF_NEIGHBOURS, True))]
+        fresh = [k for k in coordinator.data if k not in known and k[0] not in left_out]
         known.update(fresh)
         add([Neighbour(coordinator, k) if k[0] == "neighbour_snr" else NodeSensor(coordinator, k) for k in fresh])
 

@@ -55,10 +55,12 @@
         "title": "Nastavenia",
         "data": {
           "neighbours": "Senzor signálu pre každý priamo počutý pevný uzol",
-          "map": "Zobraziť počuté uzly na mape"
+          "map": "Zobraziť počuté uzly na mape",
+          "activity": "Senzory posledného paketu (pre každé SF) a posledného uzla"
         },
         "data_description": {
-          "map": "Až 300 položiek. Karta mapy potrebuje zdroj meshcore_observer."
+          "map": "Až 300 položiek. Karta mapy potrebuje zdroj meshcore_observer.",
+          "activity": "Predvolene vypnuté: menia sa neustále a zapĺňajú zoznam aktivít v Home Assistant."
         }
       }
     }

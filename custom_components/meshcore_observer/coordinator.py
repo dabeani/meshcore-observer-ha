@@ -37,6 +37,14 @@ class NodeCoordinator(DataUpdateCoordinator[dict[model.Key, Any]]):
         self.started: datetime | None = None
         self._slow_at = 0.0
 
+    async def change(self, name: str, value: str = "") -> None:
+        """Send one setting to the node and show it at once."""
+        await self.api.set(name, value)
+        settings = self.state.get("settings", {})
+        if name in settings:
+            settings[name] = type(settings[name])(value)
+        self.async_update_listeners()
+
     async def _async_update_data(self) -> dict[model.Key, Any]:
         try:
             self.state = await self.api.get("state")

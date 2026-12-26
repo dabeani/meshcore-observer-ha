@@ -55,10 +55,12 @@
         "title": "Beállítások",
         "data": {
           "neighbours": "Jelszenzor minden közvetlenül hallott fix csomóponthoz",
-          "map": "Hallott csomópontok a térképen"
+          "map": "Hallott csomópontok a térképen",
+          "activity": "Érzékelők az utolsó csomaghoz (SF-enként) és az utolsó csomóponthoz"
         },
         "data_description": {
-          "map": "Legfeljebb 300 bejegyzés. A térképkártyához a meshcore_observer forrás kell."
+          "map": "Legfeljebb 300 bejegyzés. A térképkártyához a meshcore_observer forrás kell.",
+          "activity": "Alapból ki: folyton változnak, és megtöltik a Home Assistant tevékenységlistáját."
         }
       }
     }

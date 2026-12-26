@@ -55,10 +55,12 @@
         "title": "Einstellungen",
         "data": {
           "neighbours": "Ein Signal-Sensor für jeden direkt gehörten festen Knoten",
-          "map": "Gehörte Knoten auf der Karte zeigen"
+          "map": "Gehörte Knoten auf der Karte zeigen",
+          "activity": "Sensoren für das letzte Paket (je SF) und den letzten Knoten"
         },
         "data_description": {
-          "map": "Bis zu 300 Einträge. Die Karte braucht die Quelle meshcore_observer."
+          "map": "Bis zu 300 Einträge. Die Karte braucht die Quelle meshcore_observer.",
+          "activity": "Normalerweise aus: Sie ändern sich ständig und füllen die Aktivitätsliste von Home Assistant."
         }
       }
     }

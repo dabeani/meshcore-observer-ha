@@ -33,12 +33,7 @@ class NodeEntity(CoordinatorEntity[NodeCoordinator]):
         )
 
     async def change(self, name: str, value: str = "") -> None:
-        """Send one setting to the node and show it at once."""
         try:
-            await self.coordinator.api.set(name, value)
+            await self.coordinator.change(name, value)
         except ApiError as err:
             raise HomeAssistantError(f"Not changed: {err}") from err
-        settings = self.coordinator.state.get("settings", {})
-        if name in settings:
-            settings[name] = value
-        self.coordinator.async_update_listeners()

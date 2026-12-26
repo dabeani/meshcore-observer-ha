@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import ApiError, KeyRejected, NodeApi, clean_host
-from .const import CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, DOMAIN
+from .const import CONF_ACTIVITY, CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, DOMAIN
 
 
 class NodeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -110,5 +110,6 @@ class NodeOptionsFlow(OptionsFlowWithReload):
         schema = vol.Schema({
             vol.Required(CONF_NEIGHBOURS, default=old.get(CONF_NEIGHBOURS, True)): bool,
             vol.Required(CONF_MAP, default=old.get(CONF_MAP, False)): bool,
+            vol.Required(CONF_ACTIVITY, default=old.get(CONF_ACTIVITY, False)): bool,
         })
         return self.async_show_form(step_id="init", data_schema=schema)

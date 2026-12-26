@@ -55,10 +55,12 @@
         "title": "Settings",
         "data": {
           "neighbours": "A signal sensor for every fixed node heard directly",
-          "map": "Show heard nodes on the map"
+          "map": "Show heard nodes on the map",
+          "activity": "Sensors for the latest packet (per SF) and the latest node"
         },
         "data_description": {
-          "map": "Up to 300 entries. The map card needs the source meshcore_observer."
+          "map": "Up to 300 entries. The map card needs the source meshcore_observer.",
+          "activity": "Off by default: they change all the time and fill the activity list of Home Assistant."
         }
       }
     }
