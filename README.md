@@ -6,7 +6,7 @@ repeater directly over your home network. No MQTT, no cloud and no companion rad
 ![Overview](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-overview.jpg)
 
 <p align="center">
-  <a href="https://buymeacoffee.com/bmks"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support%20MeshCore%20Observer-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+  <a href="https://buymeacoffee.com/bmks"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support%20Me-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
 You need:
