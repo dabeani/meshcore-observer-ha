@@ -46,6 +46,13 @@ Administrators can also set the light and the screen there. It is made for repea
 | ![Live packets](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-live.jpg) | ![Map](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-map.jpg) |
 | ![Network](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-network.jpg) | ![Nodes](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-nodes.jpg) |
 
+### Who may open it
+
+At first every user of your Home Assistant can. To choose the users yourself, open *Settings*, *Devices & services*,
+*MeshCore Observer*, the gear next to the repeater, turn off *All users may open the MeshCore page* and choose the
+users. The others no longer see the entry in the sidebar and get no data. Administrators always have access. With
+several repeaters you choose for each one. The sensors are normal entities and stay visible to the other users.
+
 *All pictures come from a simulator. Names, positions and values are invented.*
 
 *Replay* and the exact position of the repeater need the *Latest build* of the [firmware](https://github.com/dabeani/meshcore-observer/releases). With an older one

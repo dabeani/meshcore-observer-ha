@@ -56,13 +56,20 @@
         "data": {
           "neighbours": "Ein Signal-Sensor für jeden direkt gehörten festen Knoten",
           "map": "Gehörte Knoten auf der Karte zeigen",
-          "activity": "Sensoren für das letzte Paket (je SF) und den letzten Knoten"
+          "activity": "Sensoren für das letzte Paket (je SF) und den letzten Knoten",
+          "page_all": "Alle Benutzer dürfen die Seite MeshCore öffnen",
+          "page_users": "Benutzer, die die Seite MeshCore öffnen dürfen"
         },
         "data_description": {
           "map": "Bis zu 300 Einträge. Die Karte braucht die Quelle meshcore_observer.",
-          "activity": "Normalerweise aus: Sie ändern sich ständig und füllen die Aktivitätsliste von Home Assistant."
+          "activity": "Normalerweise aus: Sie ändern sich ständig und füllen die Aktivitätsliste von Home Assistant.",
+          "page_all": "Ausschalten, um die Benutzer selbst auszuwählen. Administratoren können sie immer öffnen.",
+          "page_users": "Gilt nur, wenn oben nicht alle Benutzer erlaubt sind. Die Sensoren des Repeaters sind davon nicht betroffen."
         }
       }
+    },
+    "error": {
+      "all_or_chosen": "Schalte zuerst „Alle Benutzer dürfen die Seite MeshCore öffnen“ aus oder wähle keine einzelnen Benutzer."
     }
   },
   "entity": {

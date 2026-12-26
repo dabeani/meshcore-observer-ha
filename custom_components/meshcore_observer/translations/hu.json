@@ -56,13 +56,20 @@
         "data": {
           "neighbours": "Jelszenzor minden közvetlenül hallott fix csomóponthoz",
           "map": "Hallott csomópontok a térképen",
-          "activity": "Érzékelők az utolsó csomaghoz (SF-enként) és az utolsó csomóponthoz"
+          "activity": "Érzékelők az utolsó csomaghoz (SF-enként) és az utolsó csomóponthoz",
+          "page_all": "Minden felhasználó megnyithatja a MeshCore oldalt",
+          "page_users": "Felhasználók, akik megnyithatják a MeshCore oldalt"
         },
         "data_description": {
           "map": "Legfeljebb 300 bejegyzés. A térképkártyához a meshcore_observer forrás kell.",
-          "activity": "Alapból ki: folyton változnak, és megtöltik a Home Assistant tevékenységlistáját."
+          "activity": "Alapból ki: folyton változnak, és megtöltik a Home Assistant tevékenységlistáját.",
+          "page_all": "Kapcsold ki, ha magad szeretnéd kiválasztani a felhasználókat. Az adminisztrátorok mindig megnyithatják.",
+          "page_users": "Csak akkor érvényes, ha fent nincs minden felhasználó engedélyezve. Az átjátszó érzékelőire nincs hatással."
         }
       }
+    },
+    "error": {
+      "all_or_chosen": "Előbb kapcsold ki a „Minden felhasználó megnyithatja a MeshCore oldalt” beállítást, vagy ne válassz ki egyes felhasználókat."
     }
   },
   "entity": {

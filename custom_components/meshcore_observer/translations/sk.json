@@ -56,13 +56,20 @@
         "data": {
           "neighbours": "Senzor signálu pre každý priamo počutý pevný uzol",
           "map": "Zobraziť počuté uzly na mape",
-          "activity": "Senzory posledného paketu (pre každé SF) a posledného uzla"
+          "activity": "Senzory posledného paketu (pre každé SF) a posledného uzla",
+          "page_all": "Stránku MeshCore môžu otvoriť všetci používatelia",
+          "page_users": "Používatelia, ktorí môžu otvoriť stránku MeshCore"
         },
         "data_description": {
           "map": "Až 300 položiek. Karta mapy potrebuje zdroj meshcore_observer.",
-          "activity": "Predvolene vypnuté: menia sa neustále a zapĺňajú zoznam aktivít v Home Assistant."
+          "activity": "Predvolene vypnuté: menia sa neustále a zapĺňajú zoznam aktivít v Home Assistant.",
+          "page_all": "Vypnite, ak chcete používateľov vybrať sami. Správcovia ju môžu otvoriť vždy.",
+          "page_users": "Platí len vtedy, keď vyššie nie sú povolení všetci používatelia. Senzorov opakovača sa to netýka."
         }
       }
+    },
+    "error": {
+      "all_or_chosen": "Najprv vypnite „Stránku MeshCore môžu otvoriť všetci používatelia“ alebo nevyberajte jednotlivých používateľov."
     }
   },
   "entity": {

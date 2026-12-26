@@ -10,10 +10,11 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import ApiError, KeyRejected, NodeApi, clean_host
-from .const import CONF_ACTIVITY, CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, DOMAIN
+from .const import CONF_ACTIVITY, CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, CONF_PAGE_ALL, CONF_PAGE_USERS, DOMAIN
 
 
 class NodeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -104,12 +105,23 @@ class NodeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class NodeOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        old, errors = self.config_entry.options, {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        old = self.config_entry.options
-        schema = vol.Schema({
+            if not (user_input[CONF_PAGE_ALL] and user_input.get(CONF_PAGE_USERS)):
+                return self.async_create_entry(data=user_input)
+            # chosen users would have no effect
+            old, errors = user_input, {CONF_PAGE_USERS: "all_or_chosen"}
+        # Administrators always have access, so they are not in the list.
+        users = {u.id: u.name or u.id for u in await self.hass.auth.async_get_users() if u.is_active and not u.system_generated and not u.is_admin}
+        fields: dict[Any, Any] = {
             vol.Required(CONF_NEIGHBOURS, default=old.get(CONF_NEIGHBOURS, True)): bool,
             vol.Required(CONF_MAP, default=old.get(CONF_MAP, False)): bool,
             vol.Required(CONF_ACTIVITY, default=old.get(CONF_ACTIVITY, False)): bool,
-        })
-        return self.async_show_form(step_id="init", data_schema=schema)
+            vol.Required(CONF_PAGE_ALL, default=old.get(CONF_PAGE_ALL, True)): bool,
+        }
+        if users:
+            chosen = [i for i in old.get(CONF_PAGE_USERS, []) if i in users]      # without deleted ones
+            fields[vol.Optional(CONF_PAGE_USERS, default=chosen)] = SelectSelector(SelectSelectorConfig(
+                options=[SelectOptionDict(value=i, label=n) for i, n in sorted(users.items(), key=lambda x: x[1].casefold())],
+                multiple=True, mode=SelectSelectorMode.LIST))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)

@@ -56,13 +56,20 @@
         "data": {
           "neighbours": "A signal sensor for every fixed node heard directly",
           "map": "Show heard nodes on the map",
-          "activity": "Sensors for the latest packet (per SF) and the latest node"
+          "activity": "Sensors for the latest packet (per SF) and the latest node",
+          "page_all": "All users may open the MeshCore page",
+          "page_users": "Users who may open the MeshCore page"
         },
         "data_description": {
           "map": "Up to 300 entries. The map card needs the source meshcore_observer.",
-          "activity": "Off by default: they change all the time and fill the activity list of Home Assistant."
+          "activity": "Off by default: they change all the time and fill the activity list of Home Assistant.",
+          "page_all": "Turn this off to choose the users yourself. Administrators can always open it.",
+          "page_users": "Only applies when not all users are allowed above. The sensors of the repeater are not affected."
         }
       }
+    },
+    "error": {
+      "all_or_chosen": "Turn off “All users may open the MeshCore page” first, or choose no single users."
     }
   },
   "entity": {
