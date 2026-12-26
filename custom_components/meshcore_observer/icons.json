@@ -1,0 +1,297 @@
+{
+  "entity": {
+    "sensor": {
+      "reset": {
+        "default": "mdi:restart"
+      },
+      "ip": {
+        "default": "mdi:ip-network"
+      },
+      "tx_queue": {
+        "default": "mdi:tray-full"
+      },
+      "mqtt_queue": {
+        "default": "mdi:tray-full"
+      },
+      "mqtt_ok": {
+        "default": "mdi:tray-full"
+      },
+      "mqtt_err": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "clock_off": {
+        "default": "mdi:clock-alert-outline"
+      },
+      "snr": {
+        "default": "mdi:signal"
+      },
+      "bw": {
+        "default": "mdi:tune"
+      },
+      "sf": {
+        "default": "mdi:tune"
+      },
+      "cr": {
+        "default": "mdi:tune"
+      },
+      "tx_power": {
+        "default": "mdi:tune"
+      },
+      "cad_scans": {
+        "default": "mdi:ear-hearing"
+      },
+      "cad_busy": {
+        "default": "mdi:ear-hearing"
+      },
+      "cad_cut": {
+        "default": "mdi:ear-hearing"
+      },
+      "cad_raise": {
+        "default": "mdi:ear-hearing"
+      },
+      "hour_rx": {
+        "default": "mdi:download-network"
+      },
+      "hour_tx": {
+        "default": "mdi:upload-network"
+      },
+      "hour_tx_air": {
+        "default": "mdi:timer-sand"
+      },
+      "hour_busy": {
+        "default": "mdi:timer-sand"
+      },
+      "hour_sf_rx": {
+        "default": "mdi:download-network"
+      },
+      "hour_sf_air": {
+        "default": "mdi:timer-sand"
+      },
+      "hour_sf_snr": {
+        "default": "mdi:signal"
+      },
+      "recv": {
+        "default": "mdi:download-network"
+      },
+      "sent": {
+        "default": "mdi:upload-network"
+      },
+      "recv_flood": {
+        "default": "mdi:download-network"
+      },
+      "recv_direct": {
+        "default": "mdi:download-network"
+      },
+      "sent_flood": {
+        "default": "mdi:upload-network"
+      },
+      "sent_direct": {
+        "default": "mdi:upload-network"
+      },
+      "rx_err": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "direct_dups": {
+        "default": "mdi:content-duplicate"
+      },
+      "flood_dups": {
+        "default": "mdi:content-duplicate"
+      },
+      "damaged": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "total_rx": {
+        "default": "mdi:download-network"
+      },
+      "total_tx": {
+        "default": "mdi:upload-network"
+      },
+      "total_tx_fail": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "duplicates": {
+        "default": "mdi:content-duplicate"
+      },
+      "busiest_hour": {
+        "default": "mdi:chart-bar"
+      },
+      "floods": {
+        "default": "mdi:chart-bar"
+      },
+      "crossed": {
+        "default": "mdi:bridge"
+      },
+      "bridge": {
+        "default": "mdi:bridge"
+      },
+      "sf_rx": {
+        "default": "mdi:download-network"
+      },
+      "sf_tx": {
+        "default": "mdi:upload-network"
+      },
+      "sf_dup": {
+        "default": "mdi:content-duplicate"
+      },
+      "sf_flood": {
+        "default": "mdi:download-network"
+      },
+      "sf_hops": {
+        "default": "mdi:map-marker-path"
+      },
+      "sf_snr": {
+        "default": "mdi:signal"
+      },
+      "sf_strong": {
+        "default": "mdi:signal"
+      },
+      "sf_weak": {
+        "default": "mdi:signal"
+      },
+      "type_request": {
+        "default": "mdi:package-variant"
+      },
+      "type_response": {
+        "default": "mdi:package-variant"
+      },
+      "type_text": {
+        "default": "mdi:package-variant"
+      },
+      "type_ack": {
+        "default": "mdi:package-variant"
+      },
+      "type_advert": {
+        "default": "mdi:package-variant"
+      },
+      "type_group_text": {
+        "default": "mdi:package-variant"
+      },
+      "type_group_data": {
+        "default": "mdi:package-variant"
+      },
+      "type_anon_request": {
+        "default": "mdi:package-variant"
+      },
+      "type_path": {
+        "default": "mdi:package-variant"
+      },
+      "type_trace": {
+        "default": "mdi:package-variant"
+      },
+      "type_multipart": {
+        "default": "mdi:package-variant"
+      },
+      "type_control": {
+        "default": "mdi:package-variant"
+      },
+      "type_custom": {
+        "default": "mdi:package-variant"
+      },
+      "rep_total": {
+        "default": "mdi:repeat"
+      },
+      "rep_first": {
+        "default": "mdi:repeat"
+      },
+      "rep_picked": {
+        "default": "mdi:repeat"
+      },
+      "rep_wait": {
+        "default": "mdi:repeat"
+      },
+      "own_picked": {
+        "default": "mdi:repeat"
+      },
+      "fate_repeated": {
+        "default": "mdi:repeat"
+      },
+      "fate_repeat_off": {
+        "default": "mdi:cancel"
+      },
+      "fate_max_hops": {
+        "default": "mdi:cancel"
+      },
+      "fate_unscoped": {
+        "default": "mdi:cancel"
+      },
+      "fate_max_advert": {
+        "default": "mdi:cancel"
+      },
+      "fate_region": {
+        "default": "mdi:cancel"
+      },
+      "fate_loop": {
+        "default": "mdi:cancel"
+      },
+      "fate_unknown_sf": {
+        "default": "mdi:cancel"
+      },
+      "neighbours": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_day": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_new": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_direct": {
+        "default": "mdi:radio-tower"
+      },
+      "relays_day": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_companion": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_repeater": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_room": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_sensor": {
+        "default": "mdi:radio-tower"
+      },
+      "nodes_clock": {
+        "default": "mdi:radio-tower"
+      },
+      "node_newest": {
+        "default": "mdi:radio-tower"
+      },
+      "node_latest": {
+        "default": "mdi:radio-tower"
+      },
+      "neighbour_snr": {
+        "default": "mdi:signal"
+      }
+    },
+    "select": {
+      "led": {
+        "default": "mdi:led-on"
+      },
+      "led_flash": {
+        "default": "mdi:flash"
+      },
+      "display_mode": {
+        "default": "mdi:monitor"
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "default": "mdi:brightness-6"
+      }
+    },
+    "binary_sensor": {
+      "repeat": {
+        "default": "mdi:repeat"
+      },
+      "cad": {
+        "default": "mdi:ear-hearing"
+      }
+    }
+  }
+}

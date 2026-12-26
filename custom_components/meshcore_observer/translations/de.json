@@ -1,0 +1,553 @@
+{
+  "title": "MeshCore Observer",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Repeater hinzufügen",
+        "description": "Den Schlüssel erzeugst du im Webportal des Repeaters: Statistics, Smart Home.",
+        "data": {
+          "host": "Adresse",
+          "key": "Schlüssel"
+        },
+        "data_description": {
+          "host": "Zum Beispiel 192.168.1.50",
+          "key": "20 Zeichen"
+        }
+      },
+      "found": {
+        "title": "Repeater gefunden",
+        "description": "{name} antwortet unter {host}. Den Schlüssel erzeugst du im Webportal des Repeaters: Statistics, Smart Home.",
+        "data": {
+          "key": "Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neuer Schlüssel nötig",
+        "description": "{name} nimmt den Schlüssel nicht mehr an. Den Schlüssel erzeugst du im Webportal des Repeaters: Statistics, Smart Home.",
+        "data": {
+          "key": "Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse ändern",
+        "data": {
+          "host": "Adresse"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Der Repeater antwortet nicht. Prüfe die Adresse und ob das Webportal läuft.",
+      "invalid_auth": "Der Repeater nimmt diesen Schlüssel nicht an."
+    },
+    "abort": {
+      "already_configured": "Dieser Repeater ist schon eingerichtet.",
+      "already_in_progress": "Dieser Repeater wird gerade eingerichtet.",
+      "cannot_connect": "Der Repeater antwortet nicht.",
+      "wrong_node": "Unter dieser Adresse antwortet ein anderer Repeater.",
+      "reauth_successful": "Der neue Schlüssel ist gespeichert.",
+      "reconfigure_successful": "Die neue Adresse ist gespeichert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "neighbours": "Ein Signal-Sensor für jeden direkt gehörten festen Knoten",
+          "map": "Gehörte Knoten auf der Karte zeigen"
+        },
+        "data_description": {
+          "map": "Bis zu 300 Einträge. Die Karte braucht die Quelle meshcore_observer."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "started": {
+        "name": "Letzter Neustart"
+      },
+      "reset": {
+        "name": "Grund des Neustarts"
+      },
+      "battery": {
+        "name": "Akkuspannung"
+      },
+      "cpu_temp": {
+        "name": "Chiptemperatur"
+      },
+      "wifi_rssi": {
+        "name": "WLAN-Signal"
+      },
+      "ip": {
+        "name": "IP-Adresse"
+      },
+      "heap_free": {
+        "name": "Freier Speicher"
+      },
+      "heap_min": {
+        "name": "Kleinster freier Speicher"
+      },
+      "heap_max_alloc": {
+        "name": "Größter freier Speicherblock"
+      },
+      "tx_queue": {
+        "name": "Warten auf das Senden",
+        "unit_of_measurement": "Pakete"
+      },
+      "mqtt_queue": {
+        "name": "Warten auf MQTT",
+        "unit_of_measurement": "Pakete"
+      },
+      "mqtt_ok": {
+        "name": "MQTT-Server {which} zugestellt"
+      },
+      "mqtt_err": {
+        "name": "MQTT-Server {which} Fehler"
+      },
+      "clock_off": {
+        "name": "Abweichung der Uhr"
+      },
+      "noise": {
+        "name": "Grundrauschen"
+      },
+      "rssi": {
+        "name": "Signalstärke des letzten Pakets"
+      },
+      "snr": {
+        "name": "SNR des letzten Pakets"
+      },
+      "freq": {
+        "name": "Frequenz"
+      },
+      "bw": {
+        "name": "Bandbreite"
+      },
+      "sf": {
+        "name": "Spreizfaktoren"
+      },
+      "cr": {
+        "name": "Coderate"
+      },
+      "tx_power": {
+        "name": "Sendeleistung"
+      },
+      "cad_scans": {
+        "name": "SF{which} Kanalprüfungen"
+      },
+      "cad_busy": {
+        "name": "SF{which} Kanal belegt vorgefunden"
+      },
+      "cad_cut": {
+        "name": "SF{which} abgebrochenes Warten"
+      },
+      "cad_raise": {
+        "name": "SF{which} Schwelle der Kanalprüfung erhöht um"
+      },
+      "hour_rx": {
+        "name": "Empfangen pro Stunde",
+        "unit_of_measurement": "Pakete/h"
+      },
+      "hour_tx": {
+        "name": "Gesendet pro Stunde",
+        "unit_of_measurement": "Pakete/h"
+      },
+      "hour_tx_air": {
+        "name": "Eigene Sendezeit in der letzten Stunde"
+      },
+      "hour_busy": {
+        "name": "Belegte Sendezeit in der letzten Stunde"
+      },
+      "hour_sf_rx": {
+        "name": "SF{which} empfangen pro Stunde",
+        "unit_of_measurement": "Pakete/h"
+      },
+      "hour_sf_air": {
+        "name": "SF{which} gehörte Sendezeit in der letzten Stunde"
+      },
+      "hour_sf_snr": {
+        "name": "SF{which} mittleres SNR in der letzten Stunde"
+      },
+      "recv": {
+        "name": "Empfangen seit Neustart",
+        "unit_of_measurement": "Pakete"
+      },
+      "sent": {
+        "name": "Gesendet seit Neustart",
+        "unit_of_measurement": "Pakete"
+      },
+      "recv_flood": {
+        "name": "Empfangen seit Neustart, Flood",
+        "unit_of_measurement": "Pakete"
+      },
+      "recv_direct": {
+        "name": "Empfangen seit Neustart, direkt",
+        "unit_of_measurement": "Pakete"
+      },
+      "sent_flood": {
+        "name": "Gesendet seit Neustart, Flood",
+        "unit_of_measurement": "Pakete"
+      },
+      "sent_direct": {
+        "name": "Gesendet seit Neustart, direkt",
+        "unit_of_measurement": "Pakete"
+      },
+      "rx_err": {
+        "name": "Beschädigt seit Neustart",
+        "unit_of_measurement": "Pakete"
+      },
+      "direct_dups": {
+        "name": "Doppelte seit Neustart, direkt",
+        "unit_of_measurement": "Pakete"
+      },
+      "flood_dups": {
+        "name": "Doppelte seit Neustart, Flood",
+        "unit_of_measurement": "Pakete"
+      },
+      "damaged": {
+        "name": "Beschädigte Empfänge"
+      },
+      "airtime_s": {
+        "name": "Sendezeit seit Neustart"
+      },
+      "rx_airtime_s": {
+        "name": "Empfangszeit seit Neustart"
+      },
+      "total_rx": {
+        "name": "Empfangen insgesamt",
+        "unit_of_measurement": "Pakete"
+      },
+      "total_tx": {
+        "name": "Gesendet insgesamt",
+        "unit_of_measurement": "Pakete"
+      },
+      "total_tx_fail": {
+        "name": "Senden fehlgeschlagen insgesamt",
+        "unit_of_measurement": "Pakete"
+      },
+      "total_bytes_tx": {
+        "name": "Gesendete Daten insgesamt"
+      },
+      "duplicates": {
+        "name": "Doppelte unter den Floods"
+      },
+      "busiest_hour": {
+        "name": "Stärkste Stunde",
+        "unit_of_measurement": "Pakete"
+      },
+      "floods": {
+        "name": "Verschiedene Flood-Pakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "crossed": {
+        "name": "Flood-Pakete auf mehreren SFs gehört"
+      },
+      "bridge": {
+        "name": "Vermutliche Brücke zwischen SFs"
+      },
+      "sf_rx": {
+        "name": "SF{which} empfangen",
+        "unit_of_measurement": "Pakete"
+      },
+      "sf_tx": {
+        "name": "SF{which} gesendet",
+        "unit_of_measurement": "Pakete"
+      },
+      "sf_dup": {
+        "name": "SF{which} Doppelte",
+        "unit_of_measurement": "Pakete"
+      },
+      "sf_flood": {
+        "name": "SF{which} empfangen, Flood",
+        "unit_of_measurement": "Pakete"
+      },
+      "sf_bytes": {
+        "name": "SF{which} empfangene Daten"
+      },
+      "sf_air": {
+        "name": "SF{which} Empfangszeit"
+      },
+      "sf_hops": {
+        "name": "SF{which} längster Weg",
+        "unit_of_measurement": "Weiterleiter"
+      },
+      "sf_last": {
+        "name": "SF{which} letztes Paket"
+      },
+      "sf_snr": {
+        "name": "SF{which} mittleres SNR"
+      },
+      "sf_strong": {
+        "name": "SF{which} stärkstes SNR"
+      },
+      "sf_weak": {
+        "name": "SF{which} schwächstes SNR"
+      },
+      "type_request": {
+        "name": "Anfragen",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_response": {
+        "name": "Antworten",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_text": {
+        "name": "Textnachrichten",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_ack": {
+        "name": "Bestätigungen",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_advert": {
+        "name": "Adverts",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_group_text": {
+        "name": "Gruppentexte",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_group_data": {
+        "name": "Gruppendaten",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_anon_request": {
+        "name": "Anonyme Anfragen",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_path": {
+        "name": "Pfad-Pakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_trace": {
+        "name": "Trace-Pakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_multipart": {
+        "name": "Mehrteilige Pakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_control": {
+        "name": "Steuerpakete",
+        "unit_of_measurement": "Pakete"
+      },
+      "type_custom": {
+        "name": "Pakete in eigenem Format",
+        "unit_of_measurement": "Pakete"
+      },
+      "rep_total": {
+        "name": "SF{which} wiederholt",
+        "unit_of_measurement": "Pakete"
+      },
+      "rep_first": {
+        "name": "SF{which} als Erster wiederholt"
+      },
+      "rep_picked": {
+        "name": "SF{which} von anderen weitergetragen"
+      },
+      "rep_wait": {
+        "name": "SF{which} Wartezeit vor dem Wiederholen"
+      },
+      "own_picked": {
+        "name": "SF{which} eigene Pakete von anderen weitergetragen"
+      },
+      "fate_repeated": {
+        "name": "Heute wiederholt",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_repeat_off": {
+        "name": "Heute nicht wiederholt: Wiederholen ist aus",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_max_hops": {
+        "name": "Heute nicht wiederholt: Weg zu lang",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_unscoped": {
+        "name": "Heute nicht wiederholt: ohne Region",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_max_advert": {
+        "name": "Heute nicht wiederholt: Advert von zu weit weg",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_region": {
+        "name": "Heute nicht wiederholt: andere Region",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_loop": {
+        "name": "Heute nicht wiederholt: Schleife",
+        "unit_of_measurement": "Pakete"
+      },
+      "fate_unknown_sf": {
+        "name": "Heute nicht wiederholt: SF unbekannt",
+        "unit_of_measurement": "Pakete"
+      },
+      "neighbours": {
+        "name": "Benachbarte Repeater"
+      },
+      "nodes": {
+        "name": "Bekannte Knoten",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_day": {
+        "name": "Knoten in 24 Stunden gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_new": {
+        "name": "Neue Knoten in 24 Stunden",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_direct": {
+        "name": "Knoten in 24 Stunden direkt gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "relays_day": {
+        "name": "In 24 Stunden direkt gehörte Weiterleiter",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_companion": {
+        "name": "Companions in 24 Stunden gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_repeater": {
+        "name": "Repeater in 24 Stunden gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_room": {
+        "name": "Raumserver in 24 Stunden gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_sensor": {
+        "name": "Sensoren in 24 Stunden gehört",
+        "unit_of_measurement": "Knoten"
+      },
+      "nodes_clock": {
+        "name": "Knoten mit falscher Uhr",
+        "unit_of_measurement": "Knoten"
+      },
+      "node_newest": {
+        "name": "Neuester Knoten"
+      },
+      "node_latest": {
+        "name": "Zuletzt gehörter Knoten"
+      },
+      "neighbour_snr": {
+        "name": "Signal {which}"
+      },
+      "ext_temperature": {
+        "name": "Temperatur {which}"
+      },
+      "ext_humidity": {
+        "name": "Luftfeuchte {which}"
+      },
+      "ext_pressure": {
+        "name": "Luftdruck {which}"
+      },
+      "ext_voltage": {
+        "name": "Spannung {which}"
+      },
+      "ext_current": {
+        "name": "Strom {which}"
+      },
+      "ext_power": {
+        "name": "Leistung {which}"
+      },
+      "ext_energy": {
+        "name": "Energie {which}"
+      },
+      "ext_light": {
+        "name": "Helligkeit {which}"
+      },
+      "ext_concentration": {
+        "name": "Konzentration {which}"
+      },
+      "ext_distance": {
+        "name": "Abstand {which}"
+      },
+      "ext_altitude": {
+        "name": "Höhe {which}"
+      },
+      "ext_direction": {
+        "name": "Richtung {which}"
+      },
+      "ext_percentage": {
+        "name": "Prozentwert {which}"
+      },
+      "ext_frequency": {
+        "name": "Gemessene Frequenz {which}"
+      },
+      "ext_analog": {
+        "name": "Analogeingang {which}"
+      },
+      "ext_analog_out": {
+        "name": "Analogausgang {which}"
+      },
+      "ext_generic": {
+        "name": "Sensor {which}"
+      },
+      "ext_input": {
+        "name": "Digitaleingang {which}"
+      },
+      "ext_output": {
+        "name": "Digitalausgang {which}"
+      },
+      "ext_presence": {
+        "name": "Anwesenheit {which}"
+      }
+    },
+    "binary_sensor": {
+      "repeat": {
+        "name": "Wiederholen"
+      },
+      "cad": {
+        "name": "Kanalprüfung vor dem Senden"
+      },
+      "radio_error": {
+        "name": "Funkfehler seit Neustart"
+      },
+      "mqtt": {
+        "name": "MQTT-Server {which}"
+      }
+    },
+    "button": {
+      "identify": {
+        "name": "LED blinken lassen"
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Helligkeit des Displays"
+      }
+    },
+    "select": {
+      "led": {
+        "name": "Blaue LED",
+        "state": {
+          "off": "Aus",
+          "tx": "Senden",
+          "rx": "Empfangen",
+          "activity": "Senden und Empfangen",
+          "heartbeat": "Lebenszeichen alle 5 Sekunden",
+          "problem": "Nur wenn WLAN oder MQTT ausfällt"
+        }
+      },
+      "led_flash": {
+        "name": "Blinken der blauen LED",
+        "state": {
+          "normal": "Normal",
+          "short": "Kurz, wirkt dunkler"
+        }
+      },
+      "display_mode": {
+        "name": "Display",
+        "state": {
+          "auto": "Nach einer Weile aus",
+          "on": "Immer an",
+          "off": "Aus, bis die Taste gedrückt wird"
+        }
+      }
+    }
+  }
+}

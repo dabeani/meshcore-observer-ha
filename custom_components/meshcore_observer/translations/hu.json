@@ -1,0 +1,553 @@
+{
+  "title": "MeshCore Observer",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Átjátszó hozzáadása",
+        "description": "A kulcsot az átjátszó webes portálján hozod létre: Statistics, Smart home.",
+        "data": {
+          "host": "Cím",
+          "key": "Kulcs"
+        },
+        "data_description": {
+          "host": "Például 192.168.1.50",
+          "key": "20 karakter"
+        }
+      },
+      "found": {
+        "title": "Átjátszó található",
+        "description": "{name} a(z) {host} címen válaszol. A kulcsot az átjátszó webes portálján hozod létre: Statistics, Smart home.",
+        "data": {
+          "key": "Kulcs"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Új kulcs szükséges",
+        "description": "{name} már nem fogadja el a kulcsot. A kulcsot az átjátszó webes portálján hozod létre: Statistics, Smart home.",
+        "data": {
+          "key": "Kulcs"
+        }
+      },
+      "reconfigure": {
+        "title": "Cím módosítása",
+        "data": {
+          "host": "Cím"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Az átjátszó nem válaszol. Ellenőrizd a címet és azt, hogy fut-e a webes portál.",
+      "invalid_auth": "Az átjátszó nem fogadja el ezt a kulcsot."
+    },
+    "abort": {
+      "already_configured": "Ez az átjátszó már be van állítva.",
+      "already_in_progress": "Ennek az átjátszónak a beállítása már folyamatban van.",
+      "cannot_connect": "Az átjátszó nem válaszol.",
+      "wrong_node": "Ezen a címen egy másik átjátszó válaszol.",
+      "reauth_successful": "Az új kulcs el van mentve.",
+      "reconfigure_successful": "Az új cím el van mentve."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "neighbours": "Jelszenzor minden közvetlenül hallott fix csomóponthoz",
+          "map": "Hallott csomópontok a térképen"
+        },
+        "data_description": {
+          "map": "Legfeljebb 300 bejegyzés. A térképkártyához a meshcore_observer forrás kell."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "started": {
+        "name": "Utolsó újraindulás"
+      },
+      "reset": {
+        "name": "Az újraindulás oka"
+      },
+      "battery": {
+        "name": "Akkumulátor feszültsége"
+      },
+      "cpu_temp": {
+        "name": "Chip hőmérséklete"
+      },
+      "wifi_rssi": {
+        "name": "WiFi-jel"
+      },
+      "ip": {
+        "name": "IP-cím"
+      },
+      "heap_free": {
+        "name": "Szabad memória"
+      },
+      "heap_min": {
+        "name": "Legkevesebb szabad memória"
+      },
+      "heap_max_alloc": {
+        "name": "Legnagyobb szabad memóriablokk"
+      },
+      "tx_queue": {
+        "name": "Küldésre vár",
+        "unit_of_measurement": "csomag"
+      },
+      "mqtt_queue": {
+        "name": "MQTT-re vár",
+        "unit_of_measurement": "csomag"
+      },
+      "mqtt_ok": {
+        "name": "{which}. MQTT-szerver kézbesítve"
+      },
+      "mqtt_err": {
+        "name": "{which}. MQTT-szerver hibák"
+      },
+      "clock_off": {
+        "name": "Óra eltérése"
+      },
+      "noise": {
+        "name": "Zajszint"
+      },
+      "rssi": {
+        "name": "Utolsó csomag jelerőssége"
+      },
+      "snr": {
+        "name": "Utolsó csomag SNR-értéke"
+      },
+      "freq": {
+        "name": "Frekvencia"
+      },
+      "bw": {
+        "name": "Sávszélesség"
+      },
+      "sf": {
+        "name": "Szórási tényezők"
+      },
+      "cr": {
+        "name": "Kódolási arány"
+      },
+      "tx_power": {
+        "name": "Adóteljesítmény"
+      },
+      "cad_scans": {
+        "name": "SF{which} csatornaellenőrzések"
+      },
+      "cad_busy": {
+        "name": "SF{which} foglaltnak talált csatorna"
+      },
+      "cad_cut": {
+        "name": "SF{which} megszakított várakozások"
+      },
+      "cad_raise": {
+        "name": "SF{which} csatornaellenőrzés küszöbének emelése"
+      },
+      "hour_rx": {
+        "name": "Óránként fogadott",
+        "unit_of_measurement": "csomag/h"
+      },
+      "hour_tx": {
+        "name": "Óránként küldött",
+        "unit_of_measurement": "csomag/h"
+      },
+      "hour_tx_air": {
+        "name": "Saját adásidő az elmúlt órában"
+      },
+      "hour_busy": {
+        "name": "Foglalt adásidő az elmúlt órában"
+      },
+      "hour_sf_rx": {
+        "name": "SF{which} óránként fogadott",
+        "unit_of_measurement": "csomag/h"
+      },
+      "hour_sf_air": {
+        "name": "SF{which} hallott adásidő az elmúlt órában"
+      },
+      "hour_sf_snr": {
+        "name": "SF{which} átlagos SNR az elmúlt órában"
+      },
+      "recv": {
+        "name": "Fogadott az újraindulás óta",
+        "unit_of_measurement": "csomag"
+      },
+      "sent": {
+        "name": "Küldött az újraindulás óta",
+        "unit_of_measurement": "csomag"
+      },
+      "recv_flood": {
+        "name": "Fogadott az újraindulás óta, flood",
+        "unit_of_measurement": "csomag"
+      },
+      "recv_direct": {
+        "name": "Fogadott az újraindulás óta, közvetlen",
+        "unit_of_measurement": "csomag"
+      },
+      "sent_flood": {
+        "name": "Küldött az újraindulás óta, flood",
+        "unit_of_measurement": "csomag"
+      },
+      "sent_direct": {
+        "name": "Küldött az újraindulás óta, közvetlen",
+        "unit_of_measurement": "csomag"
+      },
+      "rx_err": {
+        "name": "Sérült az újraindulás óta",
+        "unit_of_measurement": "csomag"
+      },
+      "direct_dups": {
+        "name": "Ismétlődők az újraindulás óta, közvetlen",
+        "unit_of_measurement": "csomag"
+      },
+      "flood_dups": {
+        "name": "Ismétlődők az újraindulás óta, flood",
+        "unit_of_measurement": "csomag"
+      },
+      "damaged": {
+        "name": "Sérült vételek"
+      },
+      "airtime_s": {
+        "name": "Adásidő az újraindulás óta"
+      },
+      "rx_airtime_s": {
+        "name": "Vételi idő az újraindulás óta"
+      },
+      "total_rx": {
+        "name": "Összesen fogadott",
+        "unit_of_measurement": "csomag"
+      },
+      "total_tx": {
+        "name": "Összesen küldött",
+        "unit_of_measurement": "csomag"
+      },
+      "total_tx_fail": {
+        "name": "Összes sikertelen küldés",
+        "unit_of_measurement": "csomag"
+      },
+      "total_bytes_tx": {
+        "name": "Összes küldött adat"
+      },
+      "duplicates": {
+        "name": "Ismételt másolatok a floodok közt"
+      },
+      "busiest_hour": {
+        "name": "Legforgalmasabb óra",
+        "unit_of_measurement": "csomag"
+      },
+      "floods": {
+        "name": "Különböző flood csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "crossed": {
+        "name": "Több SF-en hallott flood csomagok"
+      },
+      "bridge": {
+        "name": "Valószínű híd az SF-ek közt"
+      },
+      "sf_rx": {
+        "name": "SF{which} fogadott",
+        "unit_of_measurement": "csomag"
+      },
+      "sf_tx": {
+        "name": "SF{which} küldött",
+        "unit_of_measurement": "csomag"
+      },
+      "sf_dup": {
+        "name": "SF{which} ismétlődők",
+        "unit_of_measurement": "csomag"
+      },
+      "sf_flood": {
+        "name": "SF{which} fogadott, flood",
+        "unit_of_measurement": "csomag"
+      },
+      "sf_bytes": {
+        "name": "SF{which} fogadott adat"
+      },
+      "sf_air": {
+        "name": "SF{which} vételi idő"
+      },
+      "sf_hops": {
+        "name": "SF{which} leghosszabb út",
+        "unit_of_measurement": "továbbító"
+      },
+      "sf_last": {
+        "name": "SF{which} utolsó csomag"
+      },
+      "sf_snr": {
+        "name": "SF{which} átlagos SNR"
+      },
+      "sf_strong": {
+        "name": "SF{which} legerősebb SNR"
+      },
+      "sf_weak": {
+        "name": "SF{which} leggyengébb SNR"
+      },
+      "type_request": {
+        "name": "Kérések",
+        "unit_of_measurement": "csomag"
+      },
+      "type_response": {
+        "name": "Válaszok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_text": {
+        "name": "Szöveges üzenetek",
+        "unit_of_measurement": "csomag"
+      },
+      "type_ack": {
+        "name": "Visszaigazolások",
+        "unit_of_measurement": "csomag"
+      },
+      "type_advert": {
+        "name": "Advertek",
+        "unit_of_measurement": "csomag"
+      },
+      "type_group_text": {
+        "name": "Csoportos szövegek",
+        "unit_of_measurement": "csomag"
+      },
+      "type_group_data": {
+        "name": "Csoportos adatok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_anon_request": {
+        "name": "Névtelen kérések",
+        "unit_of_measurement": "csomag"
+      },
+      "type_path": {
+        "name": "Útvonalcsomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_trace": {
+        "name": "Nyomkövető csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_multipart": {
+        "name": "Többrészes csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_control": {
+        "name": "Vezérlőcsomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "type_custom": {
+        "name": "Egyedi formátumú csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "rep_total": {
+        "name": "SF{which} ismételt",
+        "unit_of_measurement": "csomag"
+      },
+      "rep_first": {
+        "name": "SF{which} elsőként ismételt"
+      },
+      "rep_picked": {
+        "name": "SF{which} mások által továbbvitt"
+      },
+      "rep_wait": {
+        "name": "SF{which} várakozás ismétlés előtt"
+      },
+      "own_picked": {
+        "name": "SF{which} mások által továbbvitt saját csomagok"
+      },
+      "fate_repeated": {
+        "name": "Ma ismételt",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_repeat_off": {
+        "name": "Ma nem ismételt: az ismétlés ki van kapcsolva",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_max_hops": {
+        "name": "Ma nem ismételt: túl hosszú út",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_unscoped": {
+        "name": "Ma nem ismételt: nincs régió",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_max_advert": {
+        "name": "Ma nem ismételt: túl messziről jött advert",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_region": {
+        "name": "Ma nem ismételt: másik régió",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_loop": {
+        "name": "Ma nem ismételt: hurok",
+        "unit_of_measurement": "csomag"
+      },
+      "fate_unknown_sf": {
+        "name": "Ma nem ismételt: ismeretlen SF",
+        "unit_of_measurement": "csomag"
+      },
+      "neighbours": {
+        "name": "Szomszédos átjátszók"
+      },
+      "nodes": {
+        "name": "Ismert csomópontok",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_day": {
+        "name": "24 óra alatt hallott csomópontok",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_new": {
+        "name": "Új csomópontok 24 óra alatt",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_direct": {
+        "name": "24 óra alatt közvetlenül hallott csomópontok",
+        "unit_of_measurement": "csomópont"
+      },
+      "relays_day": {
+        "name": "24 óra alatt közvetlenül hallott továbbítók",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_companion": {
+        "name": "24 óra alatt hallott companionok",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_repeater": {
+        "name": "24 óra alatt hallott átjátszók",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_room": {
+        "name": "24 óra alatt hallott szobaszerverek",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_sensor": {
+        "name": "24 óra alatt hallott szenzorok",
+        "unit_of_measurement": "csomópont"
+      },
+      "nodes_clock": {
+        "name": "Hibás órájú csomópontok",
+        "unit_of_measurement": "csomópont"
+      },
+      "node_newest": {
+        "name": "Legújabb csomópont"
+      },
+      "node_latest": {
+        "name": "Utoljára hallott csomópont"
+      },
+      "neighbour_snr": {
+        "name": "Jel: {which}"
+      },
+      "ext_temperature": {
+        "name": "Hőmérséklet {which}"
+      },
+      "ext_humidity": {
+        "name": "Páratartalom {which}"
+      },
+      "ext_pressure": {
+        "name": "Légnyomás {which}"
+      },
+      "ext_voltage": {
+        "name": "Feszültség {which}"
+      },
+      "ext_current": {
+        "name": "Áramerősség {which}"
+      },
+      "ext_power": {
+        "name": "Teljesítmény {which}"
+      },
+      "ext_energy": {
+        "name": "Energia {which}"
+      },
+      "ext_light": {
+        "name": "Megvilágítás {which}"
+      },
+      "ext_concentration": {
+        "name": "Koncentráció {which}"
+      },
+      "ext_distance": {
+        "name": "Távolság {which}"
+      },
+      "ext_altitude": {
+        "name": "Magasság {which}"
+      },
+      "ext_direction": {
+        "name": "Irány {which}"
+      },
+      "ext_percentage": {
+        "name": "Százalék {which}"
+      },
+      "ext_frequency": {
+        "name": "Mért frekvencia {which}"
+      },
+      "ext_analog": {
+        "name": "Analóg bemenet {which}"
+      },
+      "ext_analog_out": {
+        "name": "Analóg kimenet {which}"
+      },
+      "ext_generic": {
+        "name": "Szenzor {which}"
+      },
+      "ext_input": {
+        "name": "Digitális bemenet {which}"
+      },
+      "ext_output": {
+        "name": "Digitális kimenet {which}"
+      },
+      "ext_presence": {
+        "name": "Jelenlét {which}"
+      }
+    },
+    "binary_sensor": {
+      "repeat": {
+        "name": "Ismétlés"
+      },
+      "cad": {
+        "name": "Csatornaellenőrzés küldés előtt"
+      },
+      "radio_error": {
+        "name": "Rádióhiba az újraindulás óta"
+      },
+      "mqtt": {
+        "name": "{which}. MQTT-szerver"
+      }
+    },
+    "button": {
+      "identify": {
+        "name": "LED villogtatása"
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Kijelző fényereje"
+      }
+    },
+    "select": {
+      "led": {
+        "name": "Kék LED",
+        "state": {
+          "off": "Ki",
+          "tx": "Küldés",
+          "rx": "Vétel",
+          "activity": "Küldés és vétel",
+          "heartbeat": "Életjel 5 másodpercenként",
+          "problem": "Csak WiFi- vagy MQTT-hiba esetén"
+        }
+      },
+      "led_flash": {
+        "name": "Kék LED villanásai",
+        "state": {
+          "normal": "Normál",
+          "short": "Rövid, halványabbnak tűnik"
+        }
+      },
+      "display_mode": {
+        "name": "Kijelző",
+        "state": {
+          "auto": "Egy idő után kikapcsol",
+          "on": "Mindig be",
+          "off": "Ki, amíg meg nem nyomják a gombot"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,553 @@
+{
+  "title": "MeshCore Observer",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add a repeater",
+        "description": "You create the key in the web portal of the repeater: Statistics, Smart home.",
+        "data": {
+          "host": "Address",
+          "key": "Key"
+        },
+        "data_description": {
+          "host": "For example 192.168.1.50",
+          "key": "20 characters"
+        }
+      },
+      "found": {
+        "title": "Repeater found",
+        "description": "{name} answers at {host}. You create the key in the web portal of the repeater: Statistics, Smart home.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New key needed",
+        "description": "{name} no longer accepts the key. You create the key in the web portal of the repeater: Statistics, Smart home.",
+        "data": {
+          "key": "Key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "data": {
+          "host": "Address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The repeater does not answer. Check the address, and that the web portal is running.",
+      "invalid_auth": "The repeater does not accept this key."
+    },
+    "abort": {
+      "already_configured": "This repeater is already set up.",
+      "already_in_progress": "This repeater is already being set up.",
+      "cannot_connect": "The repeater does not answer.",
+      "wrong_node": "Another repeater answers at this address.",
+      "reauth_successful": "The new key is saved.",
+      "reconfigure_successful": "The new address is saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "neighbours": "A signal sensor for every fixed node heard directly",
+          "map": "Show heard nodes on the map"
+        },
+        "data_description": {
+          "map": "Up to 300 entries. The map card needs the source meshcore_observer."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "started": {
+        "name": "Last restart"
+      },
+      "reset": {
+        "name": "Reason of the restart"
+      },
+      "battery": {
+        "name": "Battery voltage"
+      },
+      "cpu_temp": {
+        "name": "Chip temperature"
+      },
+      "wifi_rssi": {
+        "name": "WiFi signal"
+      },
+      "ip": {
+        "name": "IP address"
+      },
+      "heap_free": {
+        "name": "Free memory"
+      },
+      "heap_min": {
+        "name": "Lowest free memory"
+      },
+      "heap_max_alloc": {
+        "name": "Largest free memory block"
+      },
+      "tx_queue": {
+        "name": "Waiting to be sent",
+        "unit_of_measurement": "packets"
+      },
+      "mqtt_queue": {
+        "name": "Waiting for MQTT",
+        "unit_of_measurement": "packets"
+      },
+      "mqtt_ok": {
+        "name": "MQTT server {which} delivered"
+      },
+      "mqtt_err": {
+        "name": "MQTT server {which} errors"
+      },
+      "clock_off": {
+        "name": "Clock deviation"
+      },
+      "noise": {
+        "name": "Noise floor"
+      },
+      "rssi": {
+        "name": "Signal strength of the last packet"
+      },
+      "snr": {
+        "name": "SNR of the last packet"
+      },
+      "freq": {
+        "name": "Frequency"
+      },
+      "bw": {
+        "name": "Bandwidth"
+      },
+      "sf": {
+        "name": "Spreading factors"
+      },
+      "cr": {
+        "name": "Coding rate"
+      },
+      "tx_power": {
+        "name": "Transmit power"
+      },
+      "cad_scans": {
+        "name": "SF{which} channel checks"
+      },
+      "cad_busy": {
+        "name": "SF{which} channel found busy"
+      },
+      "cad_cut": {
+        "name": "SF{which} waits cut off"
+      },
+      "cad_raise": {
+        "name": "SF{which} channel check threshold raised by"
+      },
+      "hour_rx": {
+        "name": "Received per hour",
+        "unit_of_measurement": "packets/h"
+      },
+      "hour_tx": {
+        "name": "Sent per hour",
+        "unit_of_measurement": "packets/h"
+      },
+      "hour_tx_air": {
+        "name": "Own airtime in the last hour"
+      },
+      "hour_busy": {
+        "name": "Airtime used in the last hour"
+      },
+      "hour_sf_rx": {
+        "name": "SF{which} received per hour",
+        "unit_of_measurement": "packets/h"
+      },
+      "hour_sf_air": {
+        "name": "SF{which} airtime heard in the last hour"
+      },
+      "hour_sf_snr": {
+        "name": "SF{which} average SNR in the last hour"
+      },
+      "recv": {
+        "name": "Received since the restart",
+        "unit_of_measurement": "packets"
+      },
+      "sent": {
+        "name": "Sent since the restart",
+        "unit_of_measurement": "packets"
+      },
+      "recv_flood": {
+        "name": "Received since the restart, flood",
+        "unit_of_measurement": "packets"
+      },
+      "recv_direct": {
+        "name": "Received since the restart, direct",
+        "unit_of_measurement": "packets"
+      },
+      "sent_flood": {
+        "name": "Sent since the restart, flood",
+        "unit_of_measurement": "packets"
+      },
+      "sent_direct": {
+        "name": "Sent since the restart, direct",
+        "unit_of_measurement": "packets"
+      },
+      "rx_err": {
+        "name": "Damaged since the restart",
+        "unit_of_measurement": "packets"
+      },
+      "direct_dups": {
+        "name": "Duplicates since the restart, direct",
+        "unit_of_measurement": "packets"
+      },
+      "flood_dups": {
+        "name": "Duplicates since the restart, flood",
+        "unit_of_measurement": "packets"
+      },
+      "damaged": {
+        "name": "Damaged receptions"
+      },
+      "airtime_s": {
+        "name": "Airtime sent since the restart"
+      },
+      "rx_airtime_s": {
+        "name": "Airtime received since the restart"
+      },
+      "total_rx": {
+        "name": "Received in total",
+        "unit_of_measurement": "packets"
+      },
+      "total_tx": {
+        "name": "Sent in total",
+        "unit_of_measurement": "packets"
+      },
+      "total_tx_fail": {
+        "name": "Sending failed in total",
+        "unit_of_measurement": "packets"
+      },
+      "total_bytes_tx": {
+        "name": "Data sent in total"
+      },
+      "duplicates": {
+        "name": "Repeated copies among floods"
+      },
+      "busiest_hour": {
+        "name": "Busiest hour",
+        "unit_of_measurement": "packets"
+      },
+      "floods": {
+        "name": "Different flood packets",
+        "unit_of_measurement": "packets"
+      },
+      "crossed": {
+        "name": "Flood packets heard on several SFs"
+      },
+      "bridge": {
+        "name": "Likely bridge between SFs"
+      },
+      "sf_rx": {
+        "name": "SF{which} received",
+        "unit_of_measurement": "packets"
+      },
+      "sf_tx": {
+        "name": "SF{which} sent",
+        "unit_of_measurement": "packets"
+      },
+      "sf_dup": {
+        "name": "SF{which} duplicates",
+        "unit_of_measurement": "packets"
+      },
+      "sf_flood": {
+        "name": "SF{which} received, flood",
+        "unit_of_measurement": "packets"
+      },
+      "sf_bytes": {
+        "name": "SF{which} data received"
+      },
+      "sf_air": {
+        "name": "SF{which} airtime received"
+      },
+      "sf_hops": {
+        "name": "SF{which} longest path",
+        "unit_of_measurement": "relays"
+      },
+      "sf_last": {
+        "name": "SF{which} last packet"
+      },
+      "sf_snr": {
+        "name": "SF{which} average SNR"
+      },
+      "sf_strong": {
+        "name": "SF{which} strongest SNR"
+      },
+      "sf_weak": {
+        "name": "SF{which} weakest SNR"
+      },
+      "type_request": {
+        "name": "Requests",
+        "unit_of_measurement": "packets"
+      },
+      "type_response": {
+        "name": "Responses",
+        "unit_of_measurement": "packets"
+      },
+      "type_text": {
+        "name": "Text messages",
+        "unit_of_measurement": "packets"
+      },
+      "type_ack": {
+        "name": "Confirmations",
+        "unit_of_measurement": "packets"
+      },
+      "type_advert": {
+        "name": "Adverts",
+        "unit_of_measurement": "packets"
+      },
+      "type_group_text": {
+        "name": "Group texts",
+        "unit_of_measurement": "packets"
+      },
+      "type_group_data": {
+        "name": "Group data",
+        "unit_of_measurement": "packets"
+      },
+      "type_anon_request": {
+        "name": "Anonymous requests",
+        "unit_of_measurement": "packets"
+      },
+      "type_path": {
+        "name": "Path packets",
+        "unit_of_measurement": "packets"
+      },
+      "type_trace": {
+        "name": "Trace packets",
+        "unit_of_measurement": "packets"
+      },
+      "type_multipart": {
+        "name": "Multipart packets",
+        "unit_of_measurement": "packets"
+      },
+      "type_control": {
+        "name": "Control packets",
+        "unit_of_measurement": "packets"
+      },
+      "type_custom": {
+        "name": "Packets in a custom format",
+        "unit_of_measurement": "packets"
+      },
+      "rep_total": {
+        "name": "SF{which} repeated",
+        "unit_of_measurement": "packets"
+      },
+      "rep_first": {
+        "name": "SF{which} repeated as the first"
+      },
+      "rep_picked": {
+        "name": "SF{which} repeats carried on by others"
+      },
+      "rep_wait": {
+        "name": "SF{which} wait before repeating"
+      },
+      "own_picked": {
+        "name": "SF{which} own packets carried on by others"
+      },
+      "fate_repeated": {
+        "name": "Today repeated",
+        "unit_of_measurement": "packets"
+      },
+      "fate_repeat_off": {
+        "name": "Today not repeated: repeating is off",
+        "unit_of_measurement": "packets"
+      },
+      "fate_max_hops": {
+        "name": "Today not repeated: path too long",
+        "unit_of_measurement": "packets"
+      },
+      "fate_unscoped": {
+        "name": "Today not repeated: no region",
+        "unit_of_measurement": "packets"
+      },
+      "fate_max_advert": {
+        "name": "Today not repeated: advert from too far",
+        "unit_of_measurement": "packets"
+      },
+      "fate_region": {
+        "name": "Today not repeated: other region",
+        "unit_of_measurement": "packets"
+      },
+      "fate_loop": {
+        "name": "Today not repeated: loop",
+        "unit_of_measurement": "packets"
+      },
+      "fate_unknown_sf": {
+        "name": "Today not repeated: SF unknown",
+        "unit_of_measurement": "packets"
+      },
+      "neighbours": {
+        "name": "Neighbouring repeaters"
+      },
+      "nodes": {
+        "name": "Nodes known",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_day": {
+        "name": "Nodes heard in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_new": {
+        "name": "New nodes in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_direct": {
+        "name": "Nodes heard directly in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "relays_day": {
+        "name": "Relays heard directly in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_companion": {
+        "name": "Companions heard in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_repeater": {
+        "name": "Repeaters heard in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_room": {
+        "name": "Room servers heard in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_sensor": {
+        "name": "Sensors heard in 24 hours",
+        "unit_of_measurement": "nodes"
+      },
+      "nodes_clock": {
+        "name": "Nodes with a wrong clock",
+        "unit_of_measurement": "nodes"
+      },
+      "node_newest": {
+        "name": "Newest node"
+      },
+      "node_latest": {
+        "name": "Last node heard"
+      },
+      "neighbour_snr": {
+        "name": "Signal {which}"
+      },
+      "ext_temperature": {
+        "name": "Temperature {which}"
+      },
+      "ext_humidity": {
+        "name": "Humidity {which}"
+      },
+      "ext_pressure": {
+        "name": "Air pressure {which}"
+      },
+      "ext_voltage": {
+        "name": "Voltage {which}"
+      },
+      "ext_current": {
+        "name": "Current {which}"
+      },
+      "ext_power": {
+        "name": "Power {which}"
+      },
+      "ext_energy": {
+        "name": "Energy {which}"
+      },
+      "ext_light": {
+        "name": "Brightness {which}"
+      },
+      "ext_concentration": {
+        "name": "Concentration {which}"
+      },
+      "ext_distance": {
+        "name": "Distance {which}"
+      },
+      "ext_altitude": {
+        "name": "Altitude {which}"
+      },
+      "ext_direction": {
+        "name": "Direction {which}"
+      },
+      "ext_percentage": {
+        "name": "Percentage {which}"
+      },
+      "ext_frequency": {
+        "name": "Measured frequency {which}"
+      },
+      "ext_analog": {
+        "name": "Analog input {which}"
+      },
+      "ext_analog_out": {
+        "name": "Analog output {which}"
+      },
+      "ext_generic": {
+        "name": "Sensor {which}"
+      },
+      "ext_input": {
+        "name": "Digital input {which}"
+      },
+      "ext_output": {
+        "name": "Digital output {which}"
+      },
+      "ext_presence": {
+        "name": "Presence {which}"
+      }
+    },
+    "binary_sensor": {
+      "repeat": {
+        "name": "Repeating"
+      },
+      "cad": {
+        "name": "Channel check before sending"
+      },
+      "radio_error": {
+        "name": "Radio error since the restart"
+      },
+      "mqtt": {
+        "name": "MQTT server {which}"
+      }
+    },
+    "button": {
+      "identify": {
+        "name": "Flash the LED"
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Display brightness"
+      }
+    },
+    "select": {
+      "led": {
+        "name": "Blue LED",
+        "state": {
+          "off": "Off",
+          "tx": "Sending",
+          "rx": "Receiving",
+          "activity": "Sending and receiving",
+          "heartbeat": "Sign of life every 5 seconds",
+          "problem": "Only when WiFi or MQTT is down"
+        }
+      },
+      "led_flash": {
+        "name": "Blue LED flashes",
+        "state": {
+          "normal": "Normal",
+          "short": "Short, looks dimmer"
+        }
+      },
+      "display_mode": {
+        "name": "Display",
+        "state": {
+          "auto": "Off after a while",
+          "on": "Always on",
+          "off": "Off until the button is pressed"
+        }
+      }
+    }
+  }
+}

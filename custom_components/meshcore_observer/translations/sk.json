@@ -1,0 +1,553 @@
+{
+  "title": "MeshCore Observer",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Pridať repeater",
+        "description": "Kľúč vytvoríš vo webovom portáli repeatera: Statistics, Smart home.",
+        "data": {
+          "host": "Adresa",
+          "key": "Kľúč"
+        },
+        "data_description": {
+          "host": "Napríklad 192.168.1.50",
+          "key": "20 znakov"
+        }
+      },
+      "found": {
+        "title": "Repeater nájdený",
+        "description": "{name} odpovedá na adrese {host}. Kľúč vytvoríš vo webovom portáli repeatera: Statistics, Smart home.",
+        "data": {
+          "key": "Kľúč"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Je potrebný nový kľúč",
+        "description": "{name} už kľúč neprijíma. Kľúč vytvoríš vo webovom portáli repeatera: Statistics, Smart home.",
+        "data": {
+          "key": "Kľúč"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmeniť adresu",
+        "data": {
+          "host": "Adresa"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Repeater neodpovedá. Skontroluj adresu a či beží webový portál.",
+      "invalid_auth": "Repeater tento kľúč neprijíma."
+    },
+    "abort": {
+      "already_configured": "Tento repeater je už nastavený.",
+      "already_in_progress": "Tento repeater sa práve nastavuje.",
+      "cannot_connect": "Repeater neodpovedá.",
+      "wrong_node": "Na tejto adrese odpovedá iný repeater.",
+      "reauth_successful": "Nový kľúč je uložený.",
+      "reconfigure_successful": "Nová adresa je uložená."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavenia",
+        "data": {
+          "neighbours": "Senzor signálu pre každý priamo počutý pevný uzol",
+          "map": "Zobraziť počuté uzly na mape"
+        },
+        "data_description": {
+          "map": "Až 300 položiek. Karta mapy potrebuje zdroj meshcore_observer."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "started": {
+        "name": "Posledný reštart"
+      },
+      "reset": {
+        "name": "Dôvod reštartu"
+      },
+      "battery": {
+        "name": "Napätie batérie"
+      },
+      "cpu_temp": {
+        "name": "Teplota čipu"
+      },
+      "wifi_rssi": {
+        "name": "Signál WiFi"
+      },
+      "ip": {
+        "name": "IP adresa"
+      },
+      "heap_free": {
+        "name": "Voľná pamäť"
+      },
+      "heap_min": {
+        "name": "Najmenej voľnej pamäte"
+      },
+      "heap_max_alloc": {
+        "name": "Najväčší voľný blok pamäte"
+      },
+      "tx_queue": {
+        "name": "Čaká na odoslanie",
+        "unit_of_measurement": "paketov"
+      },
+      "mqtt_queue": {
+        "name": "Čaká na MQTT",
+        "unit_of_measurement": "paketov"
+      },
+      "mqtt_ok": {
+        "name": "MQTT server {which} doručené"
+      },
+      "mqtt_err": {
+        "name": "MQTT server {which} chyby"
+      },
+      "clock_off": {
+        "name": "Odchýlka hodín"
+      },
+      "noise": {
+        "name": "Úroveň šumu"
+      },
+      "rssi": {
+        "name": "Sila signálu posledného paketu"
+      },
+      "snr": {
+        "name": "SNR posledného paketu"
+      },
+      "freq": {
+        "name": "Frekvencia"
+      },
+      "bw": {
+        "name": "Šírka pásma"
+      },
+      "sf": {
+        "name": "Rozprestieracie faktory"
+      },
+      "cr": {
+        "name": "Kódový pomer"
+      },
+      "tx_power": {
+        "name": "Vysielací výkon"
+      },
+      "cad_scans": {
+        "name": "SF{which} kontroly kanála"
+      },
+      "cad_busy": {
+        "name": "SF{which} kanál bol obsadený"
+      },
+      "cad_cut": {
+        "name": "SF{which} prerušené čakania"
+      },
+      "cad_raise": {
+        "name": "SF{which} prah kontroly kanála zvýšený o"
+      },
+      "hour_rx": {
+        "name": "Prijaté za hodinu",
+        "unit_of_measurement": "paketov/h"
+      },
+      "hour_tx": {
+        "name": "Odoslané za hodinu",
+        "unit_of_measurement": "paketov/h"
+      },
+      "hour_tx_air": {
+        "name": "Vlastný vysielací čas za poslednú hodinu"
+      },
+      "hour_busy": {
+        "name": "Využitý vysielací čas za poslednú hodinu"
+      },
+      "hour_sf_rx": {
+        "name": "SF{which} prijaté za hodinu",
+        "unit_of_measurement": "paketov/h"
+      },
+      "hour_sf_air": {
+        "name": "SF{which} počutý vysielací čas za poslednú hodinu"
+      },
+      "hour_sf_snr": {
+        "name": "SF{which} priemerné SNR za poslednú hodinu"
+      },
+      "recv": {
+        "name": "Prijaté od reštartu",
+        "unit_of_measurement": "paketov"
+      },
+      "sent": {
+        "name": "Odoslané od reštartu",
+        "unit_of_measurement": "paketov"
+      },
+      "recv_flood": {
+        "name": "Prijaté od reštartu, flood",
+        "unit_of_measurement": "paketov"
+      },
+      "recv_direct": {
+        "name": "Prijaté od reštartu, priame",
+        "unit_of_measurement": "paketov"
+      },
+      "sent_flood": {
+        "name": "Odoslané od reštartu, flood",
+        "unit_of_measurement": "paketov"
+      },
+      "sent_direct": {
+        "name": "Odoslané od reštartu, priame",
+        "unit_of_measurement": "paketov"
+      },
+      "rx_err": {
+        "name": "Poškodené od reštartu",
+        "unit_of_measurement": "paketov"
+      },
+      "direct_dups": {
+        "name": "Duplikáty od reštartu, priame",
+        "unit_of_measurement": "paketov"
+      },
+      "flood_dups": {
+        "name": "Duplikáty od reštartu, flood",
+        "unit_of_measurement": "paketov"
+      },
+      "damaged": {
+        "name": "Poškodené príjmy"
+      },
+      "airtime_s": {
+        "name": "Vysielací čas od reštartu"
+      },
+      "rx_airtime_s": {
+        "name": "Čas príjmu od reštartu"
+      },
+      "total_rx": {
+        "name": "Prijaté celkovo",
+        "unit_of_measurement": "paketov"
+      },
+      "total_tx": {
+        "name": "Odoslané celkovo",
+        "unit_of_measurement": "paketov"
+      },
+      "total_tx_fail": {
+        "name": "Zlyhané odoslania celkovo",
+        "unit_of_measurement": "paketov"
+      },
+      "total_bytes_tx": {
+        "name": "Odoslané údaje celkovo"
+      },
+      "duplicates": {
+        "name": "Opakované kópie medzi floodmi"
+      },
+      "busiest_hour": {
+        "name": "Najrušnejšia hodina",
+        "unit_of_measurement": "paketov"
+      },
+      "floods": {
+        "name": "Rôzne flood pakety",
+        "unit_of_measurement": "paketov"
+      },
+      "crossed": {
+        "name": "Flood pakety počuté na viacerých SF"
+      },
+      "bridge": {
+        "name": "Pravdepodobný most medzi SF"
+      },
+      "sf_rx": {
+        "name": "SF{which} prijaté",
+        "unit_of_measurement": "paketov"
+      },
+      "sf_tx": {
+        "name": "SF{which} odoslané",
+        "unit_of_measurement": "paketov"
+      },
+      "sf_dup": {
+        "name": "SF{which} duplikáty",
+        "unit_of_measurement": "paketov"
+      },
+      "sf_flood": {
+        "name": "SF{which} prijaté, flood",
+        "unit_of_measurement": "paketov"
+      },
+      "sf_bytes": {
+        "name": "SF{which} prijaté údaje"
+      },
+      "sf_air": {
+        "name": "SF{which} čas príjmu"
+      },
+      "sf_hops": {
+        "name": "SF{which} najdlhšia cesta",
+        "unit_of_measurement": "smerovačov"
+      },
+      "sf_last": {
+        "name": "SF{which} posledný paket"
+      },
+      "sf_snr": {
+        "name": "SF{which} priemerné SNR"
+      },
+      "sf_strong": {
+        "name": "SF{which} najsilnejšie SNR"
+      },
+      "sf_weak": {
+        "name": "SF{which} najslabšie SNR"
+      },
+      "type_request": {
+        "name": "Požiadavky",
+        "unit_of_measurement": "paketov"
+      },
+      "type_response": {
+        "name": "Odpovede",
+        "unit_of_measurement": "paketov"
+      },
+      "type_text": {
+        "name": "Textové správy",
+        "unit_of_measurement": "paketov"
+      },
+      "type_ack": {
+        "name": "Potvrdenia",
+        "unit_of_measurement": "paketov"
+      },
+      "type_advert": {
+        "name": "Adverty",
+        "unit_of_measurement": "paketov"
+      },
+      "type_group_text": {
+        "name": "Skupinové texty",
+        "unit_of_measurement": "paketov"
+      },
+      "type_group_data": {
+        "name": "Skupinové údaje",
+        "unit_of_measurement": "paketov"
+      },
+      "type_anon_request": {
+        "name": "Anonymné požiadavky",
+        "unit_of_measurement": "paketov"
+      },
+      "type_path": {
+        "name": "Pakety cesty",
+        "unit_of_measurement": "paketov"
+      },
+      "type_trace": {
+        "name": "Pakety trasovania",
+        "unit_of_measurement": "paketov"
+      },
+      "type_multipart": {
+        "name": "Viacdielne pakety",
+        "unit_of_measurement": "paketov"
+      },
+      "type_control": {
+        "name": "Riadiace pakety",
+        "unit_of_measurement": "paketov"
+      },
+      "type_custom": {
+        "name": "Pakety vo vlastnom formáte",
+        "unit_of_measurement": "paketov"
+      },
+      "rep_total": {
+        "name": "SF{which} opakované",
+        "unit_of_measurement": "paketov"
+      },
+      "rep_first": {
+        "name": "SF{which} opakované ako prvý"
+      },
+      "rep_picked": {
+        "name": "SF{which} opakovania prenesené ďalej"
+      },
+      "rep_wait": {
+        "name": "SF{which} čakanie pred opakovaním"
+      },
+      "own_picked": {
+        "name": "SF{which} vlastné pakety prenesené ďalej"
+      },
+      "fate_repeated": {
+        "name": "Dnes opakované",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_repeat_off": {
+        "name": "Dnes neopakované: opakovanie je vypnuté",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_max_hops": {
+        "name": "Dnes neopakované: príliš dlhá cesta",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_unscoped": {
+        "name": "Dnes neopakované: bez regiónu",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_max_advert": {
+        "name": "Dnes neopakované: advert z príliš veľkej diaľky",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_region": {
+        "name": "Dnes neopakované: iný región",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_loop": {
+        "name": "Dnes neopakované: slučka",
+        "unit_of_measurement": "paketov"
+      },
+      "fate_unknown_sf": {
+        "name": "Dnes neopakované: neznámy SF",
+        "unit_of_measurement": "paketov"
+      },
+      "neighbours": {
+        "name": "Susedné repeatery"
+      },
+      "nodes": {
+        "name": "Známe uzly",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_day": {
+        "name": "Uzly počuté za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_new": {
+        "name": "Nové uzly za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_direct": {
+        "name": "Uzly počuté priamo za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "relays_day": {
+        "name": "Smerovače počuté priamo za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_companion": {
+        "name": "Companiony počuté za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_repeater": {
+        "name": "Repeatery počuté za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_room": {
+        "name": "Room servery počuté za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_sensor": {
+        "name": "Senzory počuté za 24 hodín",
+        "unit_of_measurement": "uzlov"
+      },
+      "nodes_clock": {
+        "name": "Uzly s nesprávnymi hodinami",
+        "unit_of_measurement": "uzlov"
+      },
+      "node_newest": {
+        "name": "Najnovší uzol"
+      },
+      "node_latest": {
+        "name": "Naposledy počutý uzol"
+      },
+      "neighbour_snr": {
+        "name": "Signál {which}"
+      },
+      "ext_temperature": {
+        "name": "Teplota {which}"
+      },
+      "ext_humidity": {
+        "name": "Vlhkosť {which}"
+      },
+      "ext_pressure": {
+        "name": "Tlak vzduchu {which}"
+      },
+      "ext_voltage": {
+        "name": "Napätie {which}"
+      },
+      "ext_current": {
+        "name": "Prúd {which}"
+      },
+      "ext_power": {
+        "name": "Výkon {which}"
+      },
+      "ext_energy": {
+        "name": "Energia {which}"
+      },
+      "ext_light": {
+        "name": "Osvetlenie {which}"
+      },
+      "ext_concentration": {
+        "name": "Koncentrácia {which}"
+      },
+      "ext_distance": {
+        "name": "Vzdialenosť {which}"
+      },
+      "ext_altitude": {
+        "name": "Nadmorská výška {which}"
+      },
+      "ext_direction": {
+        "name": "Smer {which}"
+      },
+      "ext_percentage": {
+        "name": "Percentá {which}"
+      },
+      "ext_frequency": {
+        "name": "Nameraná frekvencia {which}"
+      },
+      "ext_analog": {
+        "name": "Analógový vstup {which}"
+      },
+      "ext_analog_out": {
+        "name": "Analógový výstup {which}"
+      },
+      "ext_generic": {
+        "name": "Senzor {which}"
+      },
+      "ext_input": {
+        "name": "Digitálny vstup {which}"
+      },
+      "ext_output": {
+        "name": "Digitálny výstup {which}"
+      },
+      "ext_presence": {
+        "name": "Prítomnosť {which}"
+      }
+    },
+    "binary_sensor": {
+      "repeat": {
+        "name": "Opakovanie"
+      },
+      "cad": {
+        "name": "Kontrola kanála pred vysielaním"
+      },
+      "radio_error": {
+        "name": "Chyba rádia od reštartu"
+      },
+      "mqtt": {
+        "name": "MQTT server {which}"
+      }
+    },
+    "button": {
+      "identify": {
+        "name": "Blikať LED"
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Jas displeja"
+      }
+    },
+    "select": {
+      "led": {
+        "name": "Modrá LED",
+        "state": {
+          "off": "Vypnutá",
+          "tx": "Vysielanie",
+          "rx": "Príjem",
+          "activity": "Vysielanie a príjem",
+          "heartbeat": "Znak života každých 5 sekúnd",
+          "problem": "Len pri výpadku WiFi alebo MQTT"
+        }
+      },
+      "led_flash": {
+        "name": "Blikanie modrej LED",
+        "state": {
+          "normal": "Normálne",
+          "short": "Krátke, pôsobia tmavšie"
+        }
+      },
+      "display_mode": {
+        "name": "Displej",
+        "state": {
+          "auto": "Po chvíli sa vypne",
+          "on": "Stále zapnutý",
+          "off": "Vypnutý, kým sa nestlačí tlačidlo"
+        }
+      }
+    }
+  }
+}
