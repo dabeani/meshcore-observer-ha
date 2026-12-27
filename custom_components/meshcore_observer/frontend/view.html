@@ -18,6 +18,9 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace}
 .sx-top h3{display:none}                       /* the bar above has the name */
 .sx-top{margin-bottom:8px!important}
 .sx-nav{position:sticky;top:8px;z-index:20;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0006}
+#sx-filter{z-index:21!important}              /* the switch stays on top, the menu right below it */
+#sx-filter{margin-left:max(0px,(100% - 1500px)/2)!important}
+#sx-filter:not([style*=none])~.sx-nav{top:62px}
 .sx-c,.sx-t{box-shadow:0 1px 0 #ffffff0a inset,0 10px 30px #0004;transition:border-color .2s,transform .2s}
 .sx-t:hover{border-color:#3d5680;transform:translateY(-2px)}
 @media(max-width:520px){#t-statistics{padding:10px 10px 24px!important}}

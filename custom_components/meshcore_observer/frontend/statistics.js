@@ -71,6 +71,12 @@ body.tab-stx main{max-width:1320px}
 .sx-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .sx-chip,.sx-btn{border:1px solid var(--ln);padding:7px 11px;font-size:12.5px;background:#0b1220aa;display:inline-flex;gap:7px;align-items:center}
 .sx-chip.on,.sx-btn:hover{color:var(--tx);border-color:#3d5680}.sx-chip:not(.on){opacity:.55}
+#sx-filter{position:sticky;top:var(--sx-top,8px);z-index:6;width:fit-content;max-width:100%;margin-bottom:12px;gap:8px 12px;flex-wrap:nowrap}#sx-fn{font-size:12.5px;line-height:1.4;color:#b9c6d8;margin:0 2px 12px}
+.sx-sw{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:3px;padding:4px;background:#0b1220;border:1px solid var(--ln);border-radius:14px;box-shadow:0 4px 14px #0007}
+.sx-sw button{border:0;background:none;color:var(--mu);font:650 14px/1 inherit;font-family:inherit;flex:none;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;display:flex;gap:8px;align-items:center;transition:background .15s}
+.sx-sw i{width:10px;height:10px;border-radius:3px}.sx-sw small{font-size:11px;font-weight:500;color:var(--mu)}.sx-sw button:hover{color:var(--tx)}.sx-sw button:focus-visible{outline:2px solid #84b9f3;outline-offset:-2px}
+.sx-sw button.on{color:#fff;background:color-mix(in srgb,var(--c) 30%,#0f1722);box-shadow:inset 0 0 0 1.5px var(--c)}
+@media(max-width:520px){.sx-sw button{padding:10px 12px}}
 .sx-map{position:relative}.sx-map canvas{width:100%;cursor:grab;display:block;border:1px solid var(--ln)}
 .sx-info{position:absolute;left:12px;bottom:12px;width:270px;max-width:calc(100% - 24px);background:#0c1421f2;border:1px solid #3d5680;border-radius:14px;padding:12px;font-size:12.5px}
 .sx-info b{font-size:14.5px;display:block;overflow:hidden;text-overflow:ellipsis;padding-right:20px}
@@ -164,7 +170,7 @@ var INTRO={overview:"",
   nodes:K("Everyone your node has heard announce themselves. Tap a row to see it on the map, tap a heading to sort."),
   health:K("The device itself: power, memory, network and the MQTT servers."),
   smart:K("Connect this repeater to Home Assistant, and choose what its light and its screen do.")};
-var NOSF={overview:1,improve:1,spectrum:1,health:1,smart:1};   // views that always show all spreading factors
+var WHOLE={spectrum:1,health:1};   // views about the device as a whole: the switch changes nothing there
 var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- state ---------- */
@@ -172,11 +178,14 @@ var on=false,view="overview",timer=0,raf=0,busy=false,offset=0;
 var L=null,N=null,H=null,S=null,evs=[],rates=[],due={nodes:0,history:0,stats:0,flows:0,all:0};
 var home=null,byKey={},tables={},sortBy="l",sortDir=-1,find="",lastSeq=0;
 var root;
-var F=0,chosen=0; // spreading factor filter, 0 = all together; the choice is kept while a view ignores it
+var F=0; // the switch at the top: only this spreading factor, 0 = all together
 
 /* ---------- per spreading factor ----------
-   The node counts everything per SF. "All" is always the sum over every SF it
-   receives, main and extra; with the filter set only that SF is used. */
+   One switch, F, for every view. The node counts everything per SF. "All" is always the
+   sum over every SF it receives, main and extra; with F set only that SF is used.
+   Views never read N.nodes, L.fate, a slot's or an hour's totals directly for a number:
+   nodes(), fate(), txAir(), txCount() and hourRep() know about F. What a node with an
+   older firmware does not count per SF is null and shown as "—". */
 function mainSf(){return st.cfg?st.cfg.radio.sf:0}
 function sfName(f){return f?"SF"+f:T("SF unknown")}
 function sfAll(){   // set up on this node, plus whatever was received earlier
@@ -196,6 +205,28 @@ function parts(series,i){return series.length>1?series.map(function(x){return"\n
 function rowSum(list,i){return sum((list||[]).filter(function(x){return hit(x[0])}).map(function(x){return x[i]}))}   // [[sf,...],...]
 function rowSf(list,f,i){var x=(list||[]).filter(function(x){return x[0]===f})[0];return x?x[i]:0}
 function heardOn(n){return!F||!!(n.sm&(1<<F))}
+// The nodes heard on F, with what is known about them on F. n.s: see nodesJson() in NodeStatistics.h.
+var seenBy={};
+function nodes(){
+  if(!F||!N)return N?N.nodes:[];
+  if(seenBy.of!==N||seenBy.f!==F)seenBy={of:N,f:F,list:N.nodes.filter(heardOn).map(function(n){
+    if(!n.s)return n;                 // heard on this SF only (or by a node that cannot tell)
+    var v=n.s.filter(function(x){return x[0]===F})[0],o={};Object.keys(n).forEach(function(k){o[k]=n[k]});
+    ["d","ld","snr","best","rssi","sp"].forEach(function(k){delete o[k]});o.l=0;o.c=0;
+    if(v){o.f1=v[1];o.l=v[2];o.c=v[3];o.h=v[4];if(v[5]){o.d=v[5];o.ld=v[6];o.snr=v[7];o.best=v[8];o.rssi=v[9];o.sp=v[10]}}
+    return o})};
+  return seenBy.list}
+// Sent in one 5-minute slot, as [packets, ms on the air].
+function sent(s){if(!F)return[s[1],s[4]];return s[9]?[rowSf(s[9],F,1),rowSf(s[9],F,2)]:null}
+function txCount(s){var x=sent(s);return x?x[0]:null}
+function txAir(s){var x=sent(s);return x?x[1]:null}
+// Repeated in one hour, as [repeated, first, carried on].
+function hourRep(x){if(!F)return[x[2]||0,x[3]||0,x[4]||0];return x[5]?[rowSf(x[5],F,1),rowSf(x[5],F,2),rowSf(x[5],F,3)]:null}
+function bySf(){return F&&(L.by||[]).filter(function(x){return x[0]===F})[0]||null}   // since L.split: [sf,floods,crossed,repeated,first,carried on]
+function crossing(){if(!F)return[L.crossed,L.floods];var b=bySf();return b?[b[2],b[1]]:[0,0]}
+function onSf(all,one){return F?T(one,"SF"+F):T(all)}
+function splitLate(){return!!(L&&L.split&&L.split-L.since>3600)}   // counting per SF began later than the rest
+function whole(e){return F?T("whole device, the same for every SF"):e}
 
 /* ---------- small helpers ---------- */
 function q(s){return root.querySelector(s)}
@@ -227,6 +258,7 @@ function hops(p,size){var a=[];for(var i=0;size&&i<p.length;i+=size*2)a.push(p.s
 function card(id,title,sub,cls){return'<div class="sx-c '+(cls||"")+'"><h4>'+title+'</h4><div class="sub">'+(sub||"")+'</div><div id="sx-'+id+'"></div></div>'}
 function tile(l,v,u,e){return'<div class="sx-t"><span>'+l+'</span><b>'+v+(u?" <small>"+u+"</small>":"")+'</b><em>'+(e||"&nbsp;")+'</em></div>'}
 function empty(t){return'<div class="sx-empty">'+t+'</div>'}
+function sub(id,t){var e=q("#sx-"+id).closest(".sx-c").querySelector(".sub");if(e.textContent!==t)e.textContent=t}
 function put(id,html){var e=q("#sx-"+id);if(e&&e._h!==html){e._h=html;e.innerHTML=html}return e}
 
 /* ---------- charts (SVG) ---------- */
@@ -318,7 +350,7 @@ var LAYOUT={
   smart:function(){return'<div class="sx-grid">'+(HOST?"":card("ha","Home Assistant",T("Directly over your home network, without MQTT and without a cloud"),"w"))+card("led",T("Blue LED"),T("It is either on or off; short flashes look dimmer"))+card("scr",T("Display"),T("The small screen on the device"))+"</div>"}
 };
 function lastHour(){return H?H.slots.filter(function(s){return s[0]>nowS()-3600}):[]}
-function duty(rows){if(!rows.length)return null;var ms=sum(rows.map(function(s){return s[4]}));return ms/10/Math.max(300,Math.min(3600,nowS()-rows[0][0]))}
+function duty(rows){rows=rows.filter(function(s){return txAir(s)!=null});if(!rows.length)return null;var ms=sum(rows.map(txAir));return ms/10/Math.max(300,Math.min(3600,nowS()-rows[0][0]))}
 
 /* ---------- understanding the mesh ---------- */
 // The same relay turns up under 1, 2 and 3 bytes of its key, depending on the
@@ -340,8 +372,10 @@ function isMe(h){return!!(L&&L.self&&h.length>=4&&(L.self.indexOf(h)===0||h.inde
 function relays(){var m={};
   N.relays.forEach(function(x){var h=can(x[0]),o=m[h]||(m[h]=[h,0,0,-99,0,0,{},{}]);
     x[1].forEach(function(y){if(!hit(y[0]))return;o[1]+=y[1];o[2]+=y[1]*y[2];o[5]+=y[3]||0;o[7][y[0]]=(o[7][y[0]]||0)+y[1]});
-    o[3]=Math.max(o[3],x[2]);o[4]=Math.max(o[4],x[3]);
-    (x[4]||[]).forEach(function(d){var a=o[6][d[0]]||(o[6][d[0]]=[0,0]);a[0]+=d[1];a[1]+=d[1]*d[2]})});
+    // On one SF: its own best, last and days, if the relay was heard on others as well.
+    var v=x;if(F){if(!x[1].some(function(y){return y[0]===F}))return;if(x[1].length>1){v=(x[5]||[]).filter(function(y){return y[0]===F})[0];v=v?[0,0,v[1],v[2],v[3]]:[0,0,x[2],x[3],[]]}}
+    o[3]=Math.max(o[3],v[2]);o[4]=Math.max(o[4],v[3]);
+    (v[4]||[]).forEach(function(d){var a=o[6][d[0]]||(o[6][d[0]]=[0,0]);a[0]+=d[1];a[1]+=d[1]*d[2]})});
   return Object.keys(m).map(function(h){var o=m[h];o[2]=o[1]?o[2]/o[1]:0;return o}).filter(function(o){return o[1]}).sort(function(a,b){return b[1]-a[1]})}
 function edges(){var m={};   // [from, to, packets, {sf:packets}]
   N.edges.forEach(function(x){var a=can(x[0]),b=can(x[1]);if(a===b)return;var k=a+">"+b,o=m[k]||(m[k]=[a,b,0,{}]);
@@ -350,7 +384,7 @@ function edges(){var m={};   // [from, to, packets, {sf:packets}]
 function domSf(o){return+Object.keys(o).sort(function(a,b){return o[b]-o[a]})[0]||0}
 // Everybody heard without a relay in between: direct adverts, and relays that handed packets to us.
 function direct(){var m={};
-  N.nodes.forEach(function(n){if(n.d&&heardOn(n))m[n.k]={n:n,snr:n.snr,best:n.best}});
+  nodes().forEach(function(n){if(n.d)m[n.k]={n:n,snr:n.snr,best:n.best}});
   relays().forEach(function(r){var o=r[0].length>=4?who(r[0]).one:null;if(!o)return;var x=m[o.k];if(x)x.best=Math.max(x.best,r[3]);else m[o.k]={n:o,snr:r[2],best:r[3]}});
   return Object.keys(m).map(function(k){return m[k]})}
 function farthest(){var a=N&&home?direct().filter(function(x){return x.n.lat!=null}).sort(function(a,b){return km(b.n)-km(a.n)}):[];return a.length?a[0].n:null}
@@ -374,9 +408,9 @@ function trend(r){   // average SNR of the latest day (at most yesterday) agains
 }
 function reps(){var o=[0,0,0,0,0,0];(L.rep||[]).filter(function(x){return hit(x[0])}).forEach(function(x){o[3]+=x[4]*x[1];[1,2,3].forEach(function(i){o[i-1]+=x[i]});o[4]+=x[5];o[5]+=x[6]});
   return{total:o[0],first:o[1],picked:o[2],wait:o[0]?o[3]/o[0]:0,own:o[4],heard:o[5]}}
-function busyAir(){var h=lastHour();if(!h.length)return null;return(sum(h.map(function(s){return s[4]+sum(s[8].map(function(y){return y[2]}))})))/10/Math.max(300,Math.min(3600,nowS()-h[0][0]))}
-function advRate(n){return n.c>=3&&n.l-n.f>=21600?(n.c-1)/((n.l-n.f)/86400):null}
-function badClocks(){return N.nodes.filter(function(n){return n.ck!=null&&Math.abs(n.ck)>300&&nowS()-n.l<172800})}
+function busyAir(){var h=lastHour();if(!h.length)return null;return(sum(h.map(function(s){return(txAir(s)||0)+rowSum(s[8],2)})))/10/Math.max(300,Math.min(3600,nowS()-h[0][0]))}
+function advRate(n){var f=n.f1||n.f;return n.c>=3&&n.l-f>=21600?(n.c-1)/((n.l-f)/86400):null}
+function badClocks(){return nodes().filter(function(n){return n.ck!=null&&Math.abs(n.ck)>300&&nowS()-n.l<172800})}
 function ownClock(){var a=N.nodes.filter(function(n){return n.ck!=null&&nowS()-n.l<172800}).map(function(n){return n.ck}).sort(function(x,y){return x-y});return a.length>=5&&Math.abs(a[a.length>>1])>300}
 function offBy(s){s=Math.abs(s);return s<5400?T("{0} min",Math.round(s/60)):s<172800?T("{0} h",Math.round(s/3600)):T("{0} day|{0} days",Math.round(s/86400))}
 // Who carries packets between SFs: [kind, relay, from, to, packets, last, evidence], strongest first.
@@ -385,21 +419,22 @@ function carriers(){var m={};(L.cross||[]).forEach(function(c){if(!c[0]||F&&c[2]
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b[5]-a[5]})}
 function crossWho(x){return x[0]===2?T("the senders themselves"):who(x[1]).label}
 // Named only when it stands out: often seen at the crossing, and clearly ahead of the next one.
-function carrier(){var c=carriers();return c.length&&c[0][3]>=5&&c[0][3]>=L.crossed*.3&&(!c[1]||c[0][5]>=c[1][5]*1.25)?c[0]:null}
+function carrier(){var c=carriers();return c.length&&c[0][3]>=5&&(F||c[0][3]>=L.crossed*.3)&&(!c[1]||c[0][5]>=c[1][5]*1.25)?c[0]:null}
 
 function clamp(v){return Math.max(0,Math.min(100,v))}
 function grade(s){return s>=80?[T("Very good"),"#0aac23"]:s>=60?[T("Good"),"#0aac23"]:s>=40?[T("Fair"),"#d28e05"]:[T("Needs attention"),"#eb6263"]}
+// With one SF chosen only what belongs to it: damaged packets and MQTT are about the device.
 // Each part: what is measured, a score of 0-100 (null = not enough data yet), one sentence.
 function health(){
   var a=[],h=lastHour(),n=0,m=0;
-  h.forEach(function(s){s[8].forEach(function(y){n+=y[1];m+=y[1]*(y[3]-(y[0]?-7.5-2.5*(y[0]-7):-7.5))})});
+  h.forEach(function(s){s[8].forEach(function(y){if(!hit(y[0]))return;n+=y[1];m+=y[1]*(y[3]-(y[0]?-7.5-2.5*(y[0]-7):-7.5))})});
   if(n>9){m/=n;var ab=dec(m,0);a.push([T("Signal"),clamp((m-1)/9*100),m>=9?T("Packets arrive clearly, on average {0} dB above the limit.",ab):m>=5?T("Packets arrive well enough, on average {0} dB above the limit.",ab):T("Many packets arrive only just readable, on average {0} dB above the limit.",ab),"radio"])}
   else a.push([T("Signal"),null,T("Fewer than 10 packets in the last hour."),"radio"]);
-  var b=busyAir(),bt=b==null?"":dec(b,0);a.push([T("Room on the channel"),b==null?null:clamp(100-(b-15)*2.2),b==null?T("No data yet."):b<25?T("Packets filled {0}% of the last hour. Plenty of room.",bt):b<42?T("Packets filled {0}% of the last hour. It is getting full.",bt):T("Packets filled {0}% of the last hour. That is a lot: many will collide.",bt),"airtime"]);
-  if(S&&S.rx_err!=null&&S.recv+S.rx_err>50){var e=S.rx_err/(S.recv+S.rx_err)*100,et=dec(e,0);a.push([T("Clean reception"),clamp(100-(e-10)*1.6),e<20?T("{0}% of the packets since the last restart arrived damaged. That is normal.",et):e<45?T("{0}% of the packets since the last restart arrived damaged, by weak signals, collisions or interference.",et):T("{0}% of the packets since the last restart arrived damaged. Look for interference near the antenna.",et),"radio"])}
-  var u=usual(0);a.push(u&&u.usual!=null&&u.usual>=5?[T("Activity"),clamp(u.now/u.usual*125),T("{0} packet in the last hour, usually {1} at this time.|{0} packets in the last hour, usually {1} at this time.",u.now,Math.round(u.usual)),"traffic"]:[T("Activity"),null,T("Comparing with earlier days starts after one full day."),"traffic"]);
+  var b=busyAir(),bt=b==null?"":dec(b,b<10?1:0);a.push([T("Room on the channel"),b==null?null:clamp(100-(b-15)*2.2),b==null?T("No data yet."):b<25?T("Packets filled {0}% of the last hour. Plenty of room.",bt):b<42?T("Packets filled {0}% of the last hour. It is getting full.",bt):T("Packets filled {0}% of the last hour. That is a lot: many will collide.",bt),"airtime"]);
+  if(!F&&S&&S.rx_err!=null&&S.recv+S.rx_err>50){var e=S.rx_err/(S.recv+S.rx_err)*100,et=dec(e,0);a.push([T("Clean reception"),clamp(100-(e-10)*1.6),e<20?T("{0}% of the packets since the last restart arrived damaged. That is normal.",et):e<45?T("{0}% of the packets since the last restart arrived damaged, by weak signals, collisions or interference.",et):T("{0}% of the packets since the last restart arrived damaged. Look for interference near the antenna.",et),"radio"])}
+  var u=usual(F);a.push(u&&u.usual!=null&&u.usual>=5?[T("Activity"),clamp(u.now/u.usual*125),T("{0} packet in the last hour, usually {1} at this time.|{0} packets in the last hour, usually {1} at this time.",u.now,Math.round(u.usual)),"traffic"]:[T("Activity"),null,T("Comparing with earlier days starts after one full day."),"traffic"]);
   var r=reps();a.push(r.own>=3?[T("Your reach"),clamp(r.heard/r.own*140),T("{0} of your {1} own packets were heard coming back from another node.",r.heard,r.own),"repeater"]:[T("Your reach"),null,T("Known after your node has sent a few adverts."),"repeater"]);
-  var q=S&&S.slots||[];if(q.length){var ok=q.filter(function(x){return x.state==="ok"}).length;a.push([T("MQTT servers"),ok/q.length*100,ok===q.length?T("Connected.|All {0} servers are connected.",ok):T("{0} of {1} servers connected.",ok,q.length),"health"])}
+  var q=!F&&S&&S.slots||[];if(q.length){var ok=q.filter(function(x){return x.state==="ok"}).length;a.push([T("MQTT servers"),ok/q.length*100,ok===q.length?T("Connected.|All {0} servers are connected.",ok):T("{0} of {1} servers connected.",ok,q.length),"health"])}
   return a;
 }
 function overall(a){var v=a.map(function(x){return x[1]}).filter(function(x){return x!=null});if(v.length<2)return null;return Math.round(Math.min(sum(v)/v.length,Math.min.apply(null,v)+45))}
@@ -415,17 +450,17 @@ function notable(){
     .forEach(function(r){o.push(["warn",T("{0} has gone quiet. You used to hear it often; the last time was {1}.",who(r[0]).label,ago(r[4])),"network"])});
   rel.map(function(r){return[r,trend(r)]}).filter(function(x){return x[1]&&x[1].n>=15&&Math.abs(x[1].by)>=4}).sort(function(a,b){return a[1].by-b[1].by}).slice(0,2)
     .forEach(function(x){var w=who(x[0][0]).label,d=dec(Math.abs(x[1].by),0);o.push(x[1].by<0?["warn",T("The signal of {0} is {1} dB weaker than on the days before.",w,d),"network"]:["good",T("The signal of {0} is {1} dB stronger than on the days before.",w,d),"network"])});
-  (many?sfAll().filter(Boolean):[0]).forEach(function(f){var u=usual(f);if(!u||u.usual==null)return;var n=f?"SF"+f:T("The mesh"),r=u.now/Math.max(1,u.usual);
+  (F?[F]:many?sfAll().filter(Boolean):[0]).forEach(function(f){var u=usual(f);if(!u||u.usual==null)return;var n=f?"SF"+f:T("The mesh"),r=u.now/Math.max(1,u.usual);
     if(u.now>=30&&r>=1.8)o.push(["info",r<2.3?T("{0} is about twice as busy as usual at this time.",n):T("{0} is about {1} times as busy as usual at this time.",n,dec(r,1)),"traffic"]);
     else if(u.usual>=30&&u.now<u.usual*.5)o.push(["info",T("{1} is much quieter than usual: {0} packet in the last hour instead of about {2}.|{1} is much quieter than usual: {0} packets in the last hour instead of about {2}.",u.now,n,Math.round(u.usual)),"traffic"])});
-  if(old){var w=N.nodes.filter(function(n){return n.f>L.since+3600&&t-n.f<86400});if(w.length)o.push(["good",T("{0} new node in the last 24 hours: {1}.|{0} new nodes in the last 24 hours: {1}.",w.length,names(w)),"nodes"])}
+  if(old){var w=nodes().filter(function(n){return n.f>L.since+3600&&t-n.f<86400});if(w.length)o.push(["good",T("{0} new node in the last 24 hours: {1}.|{0} new nodes in the last 24 hours: {1}.",w.length,names(w)),"nodes"])}
   if(all>100&&rel[0][1]>all*.3)o.push(["info",T("{0} of the relayed packets reach you through {1}. Without it you would miss some of them.",pct(rel[0][1],all),who(rel[0][0]).label),"network"]);
-  if(many&&L.crossed&&L.floods){var c=carrier(),cp=pct(L.crossed,L.floods);
-    o.push(["info",c?T("{0} of the packets appear on more than one spreading factor. Probably carried across by: {1}.",cp,crossWho(c)):T("{0} of the packets appear on more than one spreading factor. Another node carries them across.",cp),"network"])}
+  var cr=crossing();if(many&&cr[0]&&cr[1]>=(F?20:1)){var c=carrier(),cp=pct(cr[0],cr[1]);
+    o.push(["info",F?T("{0} of the packets on {1} also appear on another spreading factor.",cp,"SF"+F)+(c?" "+T("Probably carried across by: {0}.",crossWho(c)):""):c?T("{0} of the packets appear on more than one spreading factor. Probably carried across by: {1}.",cp,crossWho(c)):T("{0} of the packets appear on more than one spreading factor. Another node carries them across.",cp),"network"])}
   var r=reps();if(r.total>=30)o.push([r.picked/r.total>=.25?"good":"info",T("At least {0} of the packets you repeated were carried on by others.",pct(r.picked,r.total)),"repeater"]);
   if(ownClock())o.push(["warn",T("This node's own clock seems to be wrong: most other nodes disagree with it."),"airtime"]);
   else{var b=badClocks();if(b.length)o.push(["info",T("{0} node has a wrong clock: {1}.|{0} nodes have a wrong clock: {1}.",b.length,names(b)),"airtime"])}
-  var ch=N.nodes.filter(function(n){return advRate(n)>24});if(ch.length)o.push(["info",T("{0} node announces itself more than once an hour, which costs airtime.|{0} nodes announce themselves more than once an hour, which costs airtime.",ch.length),"airtime"]);
+  var ch=nodes().filter(function(n){return advRate(n)>24});if(ch.length)o.push(["info",T("{0} node announces itself more than once an hour, which costs airtime.|{0} nodes announce themselves more than once an hour, which costs airtime.",ch.length),"airtime"]);
   var k={warn:0,info:1,good:2};return o.map(function(x,i){return[x,i]}).sort(function(a,b){return k[a[0][0]]-k[b[0][0]]||a[1]-b[1]}).map(function(x){return x[0]}).slice(0,8);
 }
 
@@ -447,13 +482,13 @@ function drawOverview(){
   put("ov-parts",h.map(function(x){var c=x[1]==null?[T("Not yet"),"#5f7596"]:grade(x[1]);return'<button class="sx-part" data-v="'+x[3]+'"><span class="a">'+x[0]+'</span><span class="b" style="color:'+(x[1]==null?"var(--mu)":"var(--tx)")+'"><i style="background:'+c[1]+'"></i>'+c[0]+'</span><span class="m"><u style="width:'+(x[1]||0)+"%;background:"+c[1]+'"></u></span><span class="c">'+esc(x[2])+"</span></button>"}).join(""));
   var o=notable();
   put("ov-note",o.length?o.map(function(x){var k=MARK[x[0]];return'<button class="sx-note" data-v="'+x[2]+'"><i style="background:'+k[0]+'" role="img" aria-label="'+T(k[2])+'">'+k[1]+"</i><span>"+esc(x[1])+'</span><em aria-hidden="true">›</em></button>'}).join(""):empty(T("Nothing unusual. Everything runs as expected.")));
-  var u=usual(0),act=N.nodes.filter(function(n){return n.l>nowS()-86400}),far=farthest(),d=H.hours.filter(function(x){return x[0]>nowS()-86400}),rp=sum(d.map(function(x){return x[2]||0})),pk=sum(d.map(function(x){return x[4]||0}));
+  var u=usual(F),act=nodes().filter(function(n){return n.l>nowS()-86400}),far=farthest(),d=H.hours.filter(function(x){return x[0]>nowS()-86400}).map(hourRep).filter(Boolean),rp=d.length?sum(d.map(function(x){return x[0]})):null,pk=sum(d.map(function(x){return x[2]}));
   var kinds=[2,1,3,4].map(function(t){var c=act.filter(function(n){return n.t===t}).length;return c?T(DEV[t].q,c):""}).filter(Boolean).join(", ");
   put("ov-tiles",tile(T("Packets in the last hour"),num(u.now),"",u.usual==null?T("no comparison yet"):T("usually about {0}",Math.round(u.usual)))+tile(T("Nodes heard in 24 hours"),act.length,"",kinds||T("no adverts yet"))
-    +tile(T("Repeated in 24 hours"),num(rp),"",rp?T("at least {0} carried on by others",pk):st.cfg&&st.cfg.radio.repeat===false?T("repeating is switched off"):T("nothing yet"))+tile(T("Farthest direct contact"),far?kmn(km(far)):"—",far?"km":"",far?esc(nm(far))+", "+dirName(bearing(far)):home?T("no positions yet"):T("set this node's position")));
+    +tile(T("Repeated in 24 hours"),num(rp),"",rp==null?T("not counted per SF yet"):rp?T("at least {0} carried on by others",pk):st.cfg&&st.cfg.radio.repeat===false?T("repeating is switched off"):T("nothing yet"))+tile(T("Farthest direct contact"),far?kmn(km(far)):"—",far?"km":"",far?esc(nm(far))+", "+dirName(bearing(far)):home?T("no positions yet"):T("set this node's position")));
   var by={},t0=Math.floor(nowS()/3600)*3600,ts=[];H.hours.forEach(function(x){by[x[0]]=x});for(var i=23;i>=0;i--)ts.push(t0-i*3600);
   var ser=sfSeries(function(f){return ts.map(function(t){return by[t]?rowSf(by[t][1],f,1):0})});
-  var us=ts.map(function(t){var a=[];for(var k=1;k<7;k++)if(by[t-k*86400])a.push(sum(by[t-k*86400][1].map(function(y){return y[1]})));return a.length?sum(a)/a.length:null});
+  var us=ts.map(function(t){var a=[];for(var k=1;k<7;k++)if(by[t-k*86400])a.push(rowSum(by[t-k*86400][1],1));return a.length?sum(a)/a.length:null});
   chart("ov-day",bars("ov-day",ser,ts.map(function(t,i){return i%4===1?hm(t):""}),ts.map(function(t,i){return hm(t)+" – "+hm(t+3600)+"\n"+pks(sum(ser.map(function(s){return s.vals[i]})))+parts(ser,i)+(us[i]==null?"":"\n"+T("usually about {0}",Math.round(us[i])))}),{h:170,marks:us})
     +(us.some(function(x){return x!=null})?'<div class="sx-leg"><span><i style="height:3px;width:14px;vertical-align:3px;background:#e8eef7"></i>'+T("usual at this hour")+'</span></div>':""),[T("Hour"),T("Packets"),T("Usually")],ts.map(function(t,i){return[when(t),sum(ser.map(function(s){return s.vals[i]})),us[i]==null?null:Math.round(us[i])]}).reverse());
   put("ov-words",WORDS.map(function(w){return"<dt>"+T(w[0])+"</dt><dd>"+T(w[1])+"</dd>"}).join(""));
@@ -527,9 +562,9 @@ function drawNetwork(){
   var tr=rel.map(function(r){return[r,trend(r)]}).filter(function(x){return x[1]}).sort(function(a,b){return Math.abs(b[1].by)-Math.abs(a[1].by)}).slice(0,8);
   put("trend",tr.length?'<div class="sx-scroll"><table>'+thead([T("Relay"),T("Last days"),T("Latest")])+tr.map(function(x){var b=x[1].by;return'<tr><td><div class="sx-nm">'+esc(who(x[0][0]).label)+"</div></td><td>"+spark(x[1].vals)+"</td><td>"+(Math.abs(b)<1.5?"– "+T("steady"):b>0?"▲ "+T("stronger, {0}","+"+db(b)):"▼ "+T("weaker, {0}","−"+db(-b)))+"</td></tr>"}).join("")+"</table></div>":empty(T("Needs packets from at least two days. Come back tomorrow.")));
   var card2=q("#sx-cross").closest(".sx-c"),x=carriers(),c1=carrier();
-  card2.style.display=sfAll().length>1?"":"none";
-  put("cross",(L.crossed?'<p style="font-size:13px;margin-bottom:10px">'+T("{0} of {1} different packets were heard on more than one spreading factor. This node does not mix them, so somebody else does.","<b>"+pct(L.crossed,L.floods)+"</b>",L.floods)+" "+(c1?T("Most likely: {0}.","<b>"+esc(crossWho(c1))+"</b>"):T("Nobody stands out clearly yet; that needs more packets."))+"</p>":"")
-    +(x.length?'<div class="sx-scroll"><table>'+thead([T("Suspect"),T("Direction"),T("At the crossing point in"),T("Last")])+x.slice(0,6).map(function(c){return'<tr><td><div class="sx-nm">'+esc(crossWho(c))+(c===c1||c1&&c[1]===c1[1]&&c[0]===c1[0]?'<span class="sx-tag">'+T("most likely")+'</span>':"")+"</div></td><td>"+Object.keys(c[2]).join(", ")+"</td><td>"+T("{0} of {1} packets",c[3],L.crossed)+"</td><td>"+ago(c[4])+"</td></tr>"}).join("")+'</table></div><div class="sub" style="margin:8px 0 0">'+T("Worked out from the paths: which relay sits where a packet changes from one spreading factor to the other. A good guess, not proof.")+'</div>'
+  card2.style.display=sfAll().length>1?"":"none";var cr=crossing();
+  put("cross",(F&&cr[1]?'<p style="font-size:13px;margin-bottom:10px">'+T("{0} of {1} different packets on {2} were also heard on another spreading factor.","<b>"+pct(cr[0],cr[1])+"</b>",cr[1],"SF"+F)+(splitLate()?" "+T("Counted since {0}.",when(L.split)):"")+(c1?" "+T("Most likely: {0}.","<b>"+esc(crossWho(c1))+"</b>"):"")+"</p>":!F&&L.crossed?'<p style="font-size:13px;margin-bottom:10px">'+T("{0} of {1} different packets were heard on more than one spreading factor. This node does not mix them, so somebody else does.","<b>"+pct(L.crossed,L.floods)+"</b>",L.floods)+" "+(c1?T("Most likely: {0}.","<b>"+esc(crossWho(c1))+"</b>"):T("Nobody stands out clearly yet; that needs more packets."))+"</p>":"")
+    +(x.length?'<div class="sx-scroll"><table>'+thead([T("Suspect"),T("Direction"),T("At the crossing point in"),T("Last")])+x.slice(0,6).map(function(c){return'<tr><td><div class="sx-nm">'+esc(crossWho(c))+(c===c1||c1&&c[1]===c1[1]&&c[0]===c1[0]?'<span class="sx-tag">'+T("most likely")+'</span>':"")+"</div></td><td>"+Object.keys(c[2]).join(", ")+"</td><td>"+(F?pks(c[3]):T("{0} of {1} packets",c[3],L.crossed))+"</td><td>"+ago(c[4])+"</td></tr>"}).join("")+'</table></div><div class="sub" style="margin:8px 0 0">'+T("Worked out from the paths: which relay sits where a packet changes from one spreading factor to the other. A good guess, not proof.")+'</div>'
     :empty(L.crossed?T("The paths do not show who does it."):T("No packet has been heard on two spreading factors. They are cleanly separated."))));
   drawPaths();
 }
@@ -556,10 +591,18 @@ function buildReplay(f){
   var end=Math.max.apply(null,paths.map(function(p){return p.ms}).concat(f[8].map(function(x){return x[1]}),0)),lead=Math.max(500,end*.3);
   return{ns:Object.keys(ns).map(function(k){return ns[k]}),e:el,paths:paths,cols:L2.length,lead:lead,end:lead+end+Math.max(400,end*.12),dur:Math.max(4,Math.min(10,3+paths.length*.7))};
 }
+// A packet as it was on F: only those copies, timed from the first of them.
+function flowOn(f){
+  if(!F)return f;
+  var c=f[9].filter(function(x){return x[1]===F}),p=f[8].filter(function(x){return x[0]===F}),o=f.slice(),t0=f[4]?0:c.length?c[0][0]:0;
+  o[7]=c.length;o[8]=p.map(function(x){return[x[0],Math.max(0,x[1]-t0),x[2]]});o[9]=c.map(function(x){return[x[0]-t0].concat(x.slice(1))});return o;
+}
+function flowList(){return(R.list||[]).map(flowOn).filter(function(f){return!F||f[9].length||f[4]&&f[8].length})}
 function drawReplay(){   // list and texts; the picture is replayFrame()
   if(!R.list){put("rlist",empty(T("Loading…")));return}
   if(!R.list.length){put("rlist",empty(T("Listening. Packets appear here as they arrive.")));return}
-  var a=R.list.filter(function(f){return!F||f[9].some(function(c){return c[1]===F})});
+  var a=flowList();
+  if(R.on!==F){var was=R.f;R.on=F;pickFlow(was&&a.filter(function(f){return f[0]===was[0]})[0]||null,1)}
   if(!R.f&&a.length)pickFlow(a.slice().sort(function(x,y){return y[9].length-x[9].length||y[0]-x[0]})[0]);
   put("rlist",a.map(function(f){var s={};f[9].forEach(function(c){s[c[1]]=1});var from=flowFrom(f);
     return'<button class="sx-flow'+(R.f&&R.f[0]===f[0]?" on":"")+'" data-flow="'+f[0]+'"><span><b>'+typ(f[2])+"</b>"+(from?" · "+esc(from):"")+'</span><em>'+hms(f[1])+'</em><small>'+(f[7]?f[4]?T("came back once|came back {0} times",f[7]):T("heard once|heard {0} times",f[7]):T("not heard back yet"))+(f[8].length&&!f[4]?" · "+T("you repeated it"):"")+"</small><i>"+Object.keys(s).map(function(k){return'<u style="background:'+SFC[k]+'"></u>'}).join("")+"</i></button>"}).join("")||empty(T("No packet on {0} at the moment.","SF"+F)));
@@ -568,6 +611,7 @@ function drawReplay(){   // list and texts; the picture is replayFrame()
     put("rsub",f[4]?(n.length?T("Your own packet came back once: another node heard and repeated it.|Your own packet came back {0} times: other nodes heard and repeated it.",f[7]):T("Sent by you. No other node has been heard repeating it yet.")):
       f[7]===1?hp?T("You heard it once, after {0} relay.|You heard it once, after {0} relays.",hp):T("You heard it once, directly from the sender."):T("It reached you {0} times within {1} seconds.",f[7],dec(sp/1e3,1))+(f[7]>n.length?" "+T("The first {0} are shown.",n.length):""));
     q("#sx-rmap").style.display=home&&N&&N.nodes.some(function(x){return x.lat!=null})?"":"none"}
+  else{put("rtitle",T("Choose a packet"));put("rsub","");put("rcopies","")}
 }
 function replayFrame(){
   var c=q("#sx-stage");if(!c)return;var h=Math.max(300,Math.min(460,innerHeight-330)),g=fit(c,h),w=c.clientWidth,o=R.g,f=R.f,now=performance.now()/1e3,dt=Math.min(.1,now-R.at);R.at=now;
@@ -610,11 +654,14 @@ function drawRepeater(){
     fp>=.5?[T("A good listener at the edge"),T("You are often first, but few nodes were heard continuing from you. You mainly serve the nodes near you; a higher antenna could extend that."),""]:
     [T("Mostly a backup"),T("Others are usually faster and rarely continue from your node. It steps in when one of them fails. The Improve page shows whether something slows it down."),""];
   put("verdict",'<div class="sx-big">'+v[0]+'</div><p style="font-size:14px;margin:6px 0 0;line-height:1.5">'+v[1]+(v[2]?' <span style="color:var(--mu)">'+v[2]+"</span>":"")+"</p>");
-  var mx=Math.max(1,F?r.total:L.floods);
-  put("funnel",(F?[]:[[T("Different packets heard"),L.floods,"#5f7596"]]).concat([[T("Repeated by you"),r.total,"#1757ac"],[T("You were first"),r.first,"#338ced"],[T("Carried on by others"),r.picked,"#9dc8f7"]]).map(function(x){return'<div class="sx-fun"><div style="width:'+Math.max(1,Math.min(100,x[1]/mx*100))+"%;background:"+x[2]+'"></div><span>'+x[0]+"</span><b>"+num(x[1])+"</b></div>"}).join("")+'<div class="sub" style="margin:8px 0 0">'+(off?T("Repeating is switched off on this node."):T("Not everything is repeated: packets stay here if they have travelled too far, belong to a region you do not serve, or are meant for this node."))+'</div>');
+  // Different packets are counted per SF only since L.split: then all four bars start there.
+  var bs=bySf(),fu=F?bs?[bs[1],bs[3],bs[4],bs[5]]:[null,r.total,r.first,r.picked]:[L.floods,r.total,r.first,r.picked],mx=Math.max(1,fu[0]||0,fu[1]);
+  sub("funnel",F&&bs&&splitLate()?T("Counted since {0}.",when(L.split)):T("Since the statistics began"));
+  put("funnel",(fu[0]==null?[]:[[T("Different packets heard"),fu[0],"#5f7596"]]).concat([[T("Repeated by you"),fu[1],"#1757ac"],[T("You were first"),fu[2],"#338ced"],[T("Carried on by others"),fu[3],"#9dc8f7"]]).map(function(x){return'<div class="sx-fun"><div style="width:'+Math.max(1,Math.min(100,x[1]/mx*100))+"%;background:"+x[2]+'"></div><span>'+x[0]+"</span><b>"+num(x[1])+"</b></div>"}).join("")+'<div class="sub" style="margin:8px 0 0">'+(off?T("Repeating is switched off on this node."):T("Not everything is repeated: packets stay here if they have travelled too far, belong to a region you do not serve, or are meant for this node."))+'</div>');
   if(H){var by={},t0=Math.floor(nowS()/3600)*3600,ts=[];H.hours.forEach(function(x){by[x[0]]=x});for(var i=23;i>=0;i--)ts.push(t0-i*3600);
-    var a=ts.map(function(t){return by[t]?by[t][3]||0:0}),b=ts.map(function(t){return by[t]?(by[t][2]||0)-(by[t][3]||0):0}),p=ts.map(function(t){return by[t]?by[t][4]||0:0});
-    chart("rph",bars("rph",[{name:T("You were first"),color:"#338ced",vals:a},{name:T("Others were faster"),color:"#e76624",vals:b}],ts.map(function(t,i){return i%4===1?hm(t):""}),ts.map(function(t,i){return hm(t)+" – "+hm(t+3600)+"\n"+T("Repeated: {0}",a[i]+b[i])+"\n"+T("You were first: {0}",a[i])+"\n"+T("Carried on: {0}",p[i])}),{h:180}),[T("Hour"),T("Repeated"),T("First"),T("Carried on")],ts.map(function(t,i){return[when(t),a[i]+b[i],a[i],p[i]]}).reverse())}
+    var hr=ts.map(function(t){return by[t]&&hourRep(by[t])||[0,0,0]}),a=hr.map(function(x){return x[1]}),b=hr.map(function(x){return x[0]-x[1]}),p=hr.map(function(x){return x[2]});
+    sub("rph",F&&splitLate()&&L.split>ts[0]?T("Counted since {0}.",when(L.split)):T("Packets you repeated in the last 24 hours"));
+    if(F&&!L.split)put("rph",empty(T("not counted per SF yet")));else chart("rph",bars("rph",[{name:T("You were first"),color:"#338ced",vals:a},{name:T("Others were faster"),color:"#e76624",vals:b}],ts.map(function(t,i){return i%4===1?hm(t):""}),ts.map(function(t,i){return hm(t)+" – "+hm(t+3600)+"\n"+T("Repeated: {0}",a[i]+b[i])+"\n"+T("You were first: {0}",a[i])+"\n"+T("Carried on: {0}",p[i])}),{h:180}),[T("Hour"),T("Repeated"),T("First"),T("Carried on")],ts.map(function(t,i){return[when(t),a[i]+b[i],a[i],p[i]]}).reverse())}
   var list=(L.rep||[]).filter(function(x){return hit(x[0])});q("#sx-rsf").closest(".sx-c").style.display=sfAll().length>1?"":"none";
   put("rsf",list.length?'<div class="sx-scroll"><table>'+thead([T("Spreading factor"),T("Repeated"),T("First"),T("Carried on"),T("Time to pass on"),T("Own sent"),T("Came back")])+list.map(function(x){return"<tr><td>"+sfName(x[0])+"</td><td>"+num(x[1])+"</td><td>"+pct(x[2],x[1])+"</td><td>"+pct(x[3],x[1])+"</td><td>"+(x[1]?dec(x[4]/1e3,1)+" s":"—")+"</td><td>"+num(x[5])+"</td><td>"+pct(x[6],x[5])+"</td></tr>"}).join("")+"</table></div>":empty(T("Nothing sent yet.")));
 }
@@ -624,15 +671,15 @@ function drawAirtime(){
   if(!L||!N)return;
   var b=busyAir(),d=duty(lastHour()),ta=totArr("tair",16),all=sum(ta),ser=sfSeries(function(f){var x=per(f);return x?x.tair:ta.map(function(){return 0})});
   var ty=ta.map(function(v,i){return[typ(i),v,pct(v,all),typ(i)+": "+T("{0} of {1}",fmtDur(v),fmtDur(all)),ser.map(function(x){return[x.vals[i],x.color]})]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]});
-  put("at",tile(T("Channel busy"),b==null?"—":dec(b,0),b==null?"":"%",T("last hour, sent and readable packets, all SFs"))+tile(T("Your node sending"),d==null?"—":dec(d,1),d==null?"":"%",T("of the time, last hour"))+tile(T("Biggest user"),ty.length?ty[0][0]:"—","",ty.length?T("{0} of the received airtime",ty[0][2]):"")+tile(T("Adverts"),all?dec(ta[4]/all*100,ta[4]/all<.1?1:0):"—",all?"%":"",T("of the received airtime")));
+  put("at",tile(T("Channel busy"),b==null?"—":dec(b,0),b==null?"":"%",onSf(K("last hour, sent and readable packets, all SFs"),K("last hour, sent and readable packets on {0}")))+tile(T("Your node sending"),d==null?"—":dec(d,1),d==null?"":"%",d==null&&F?T("not counted per SF yet"):T("of the time, last hour"))+tile(T("Biggest user"),ty.length?ty[0][0]:"—","",ty.length?T("{0} of the received airtime",ty[0][2]):"")+tile(T("Adverts"),all?dec(ta[4]/all*100,ta[4]/all<.1?1:0):"—",all?"%":"",T("of the received airtime")));
   chart("atype",ty.length?ranked(ty)+(ser.length>1?legend(ser.map(function(x){return[x.name,x.color]})):""):empty(T("No packets yet.")),[T("Type"),T("Airtime"),T("Share")],ty.map(function(x){return[x[0],fmtDur(x[1]),x[2]]}));
   var rel=relays().filter(function(r){return r[5]}).sort(function(a,b){return b[5]-a[5]}),top=rel.slice(0,10).map(function(r){return[who(r[0]).label,r[5],pct(r[5],all),who(r[0]).label+"\n"+T("{0} on the air",fmtDur(r[5]))+"\n"+pks(r[1]),Object.keys(r[7]).map(function(k){return[r[7][k],SFC[k]]})]});
   chart("arel",top.length?ranked(top):empty(T("No relayed packets yet.")),[T("Relay"),T("Airtime"),T("Share"),T("Packets")],rel.map(function(r){return[who(r[0]).label,fmtDur(r[5]),pct(r[5],all),r[1]]}));
-  var ad=N.nodes.map(function(n){return[n,advRate(n)]}).filter(function(x){return x[1]!=null&&heardOn(x[0])}).sort(function(a,b){return b[1]-a[1]}).slice(0,10);
+  var ad=nodes().map(function(n){return[n,advRate(n)]}).filter(function(x){return x[1]!=null}).sort(function(a,b){return b[1]-a[1]}).slice(0,10);
   put("adv",ad.length?'<div class="sx-scroll"><table>'+thead([T("Node"),T("Per day"),""])+ad.map(function(x){return'<tr data-k="'+x[0].k+'"><td><div class="sx-nm">'+icon(x[0].t)+" "+esc(nm(x[0]))+"</div></td><td>"+(x[1]<10?dec(x[1],1):Math.round(x[1]))+"</td><td>"+(x[1]>24?'<span class="sx-tag" style="border-color:#d28e05">! '+T("very often")+'</span>':T("fine"))+"</td></tr>"}).join("")+"</table></div>":empty(T("Known after nodes have been heard for some hours.")));
   var bc=badClocks().sort(function(a,b){return Math.abs(b.ck)-Math.abs(a.ck)});
   put("clk",(ownClock()?'<p style="font-size:13px;margin-bottom:8px"><b>! '+T("Most nodes disagree with this node's clock.")+"</b> "+T("It is probably this node that is wrong; check its time with {0} on the CLI tab.","<b>clock</b>")+'</p>':"")
-    +(bc.length?'<div class="sx-scroll"><table>'+thead([T("Node"),T("Its clock is")])+bc.map(function(n){return'<tr data-k="'+n.k+'"><td><div class="sx-nm">'+icon(n.t)+" "+esc(nm(n))+"</div></td><td>"+(n.ck>0?T("{0} fast",offBy(n.ck)):T("{0} slow",offBy(n.ck)))+"</td></tr>"}).join("")+"</table></div>":empty(N.nodes.some(function(n){return n.ck!=null})?T("All clocks heard in the last two days are right."):T("Known after the first adverts."))));
+    +(bc.length?'<div class="sx-scroll"><table>'+thead([T("Node"),T("Its clock is")])+bc.map(function(n){return'<tr data-k="'+n.k+'"><td><div class="sx-nm">'+icon(n.t)+" "+esc(nm(n))+"</div></td><td>"+(n.ck>0?T("{0} fast",offBy(n.ck)):T("{0} slow",offBy(n.ck)))+"</td></tr>"}).join("")+"</table></div>":empty(nodes().some(function(n){return n.ck!=null})?T("All clocks heard in the last two days are right."):T("Known after the first adverts."))));
 }
 
 /* ---------- compass and typical week ---------- */
@@ -671,17 +718,17 @@ function drawLive(){
   var r=rates.length>1&&rates[rates.length-1][0]-rates[0][0]>20?[rates[0],rates[rates.length-1]]:null,rx=tot("rx");
   function cnt(o){return sum(Object.keys(o).filter(function(k){return hit(+k)}).map(function(k){return o[k]}))}
   var ppm=r?(cnt(r[1][1])-cnt(r[0][1]))/(r[1][0]-r[0][0])*60:evs.filter(function(e){return!e[2]&&hit(e[6])&&e[1]>nowS()-60}).length;
-  var all=N?N.nodes.filter(heardOn):null,act=all?all.filter(function(n){return n.l>nowS()-86400}).length:null;
+  var all=N?nodes():null,act=all?all.filter(function(n){return n.l>nowS()-86400}).length:null;
   var far=farthest();
   var d=duty(lastHour()),nf=S&&S.noise,list=sfAll(),many=list.length>1,dup=rx?tot("dup")/rx*100:0;
   put("hero",tile(T("Packets per minute"),Math.round(ppm),"",many?F?T("{0} received on {1}",num(rx),"SF"+F):T("{0} received on {1} SFs",num(rx),list.length):T("{0} received in total",num(rx)))
     +tile(T("Nodes heard in 24 hours"),act==null?"—":act,"",all?T("{0} known",num(all.length)):"")
     +tile(T("Farthest direct contact"),far?kmn(km(far)):"—",far?"km":"",far?esc(nm(far)):home?T("none with a position yet"):T("set this node's position"))
-    +tile(T("Your node sending"),d==null?"—":dec(d,2),d==null?"":"%",many?T("of the last hour, all SFs"):T("of the last hour"))
+    +tile(T("Your node sending"),d==null?"—":dec(d,2),d==null?"":"%",F?d==null?T("not counted per SF yet"):T("of the last hour, on {0}","SF"+F):many?T("of the last hour, all SFs"):T("of the last hour"))
     +tile(T("Copies"),rx?dec(dup,dup<10?1:0):"—",rx?"%":"",T("of the packets had been heard before"))
-    +tile(T("Noise floor"),nf==null?"—":nf,"dBm",S&&S.rx_err!=null?T("{0} damaged packet|{0} damaged packets",S.rx_err):""));
-  q("#sx-sfcard").style.display=many?"":"none";
-  if(many){
+    +tile(T("Noise floor"),nf==null?"—":nf,"dBm",whole(S&&S.rx_err!=null?T("{0} damaged packet|{0} damaged packets",S.rx_err):"")));
+  q("#sx-sfcard").style.display=many&&!F?"":"none";
+  if(many&&!F){
     var TT=sum(L.sfs.map(function(x){return x.rx})),hr=lastHour();
     var row=function(f,c,name){var x=c||{rx:0};return'<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:'+(f<0?"#e8eef7":SFC[f])+'"></i>'+name+"</td><td>"+num(x.rx)+"</td><td>"+num(x.tx||0)+"</td><td>"+(TT?pct(x.rx,TT):"—")+"</td><td>"
       +num(sum(hr.map(function(s){return f<0?sum(s[8].map(function(y){return y[1]})):rowSf(s[8],f,1)})))+"</td><td>"+(N?N.nodes.filter(function(n){return f<0||n.sm&(1<<f)}).length:"—")+"</td><td>"+(x.rx?db(x.snr):"—")+"</td><td>"+(x.rx?lc(x.weak)+" dB":"—")+"</td><td>"+(x.rx?fmtDur(x.air):"—")+"</td><td>"+ago(x.last)+"</td></tr>"};
@@ -732,12 +779,12 @@ function rain(){
 function drawTraffic(){
   if(H&&H.slots.length){
     var per5=width("t24")<600?6:3,t1=Math.floor(nowS()/300)*300,groups=[],n=288/per5;
-    for(var i=0;i<n;i++)groups.push({t:t1-(n-1-i)*per5*300-(per5-1)*300,sf:{},tx:0});
-    H.slots.forEach(function(s){var k=n-1-Math.floor((t1-s[0])/300/per5);if(k<0||k>=n)return;s[8].forEach(function(v){groups[k].sf[v[0]]=(groups[k].sf[v[0]]||0)+v[1]});groups[k].tx+=s[1]});
+    for(var i=0;i<n;i++)groups.push({t:t1-(n-1-i)*per5*300-(per5-1)*300,sf:{},tx:F?null:0});
+    H.slots.forEach(function(s){var k=n-1-Math.floor((t1-s[0])/300/per5);if(k<0||k>=n)return;s[8].forEach(function(v){groups[k].sf[v[0]]=(groups[k].sf[v[0]]||0)+v[1]});var c=txCount(s);if(c!=null)groups[k].tx=(groups[k].tx||0)+c});
     var ser=sfSeries(function(f){return groups.map(function(x){return x.sf[f]||0})}),every=Math.ceil(n/8);
     function gsum(i){return sum(ser.map(function(x){return x.vals[i]}))}
     chart("t24",bars("t24",ser,groups.map(function(x,i){return i%every===Math.floor(every/2)?hm(x.t):""}),
-      groups.map(function(x,i){return hm(x.t)+" – "+hm(x.t+per5*300)+"\n"+T("Received: {0}",gsum(i))+parts(ser,i)+"\n"+T("Sent: {0}",x.tx)}),{h:210}),
+      groups.map(function(x,i){return hm(x.t)+" – "+hm(x.t+per5*300)+"\n"+T("Received: {0}",gsum(i))+parts(ser,i)+"\n"+T("Sent: {0}",x.tx==null?"—":x.tx)}),{h:210}),
       [T("From"),T("Received")].concat(ser.length>1?ser.map(function(x){return x.name}):[],T("Sent")),groups.map(function(x,i){return[when(x.t),gsum(i)].concat(ser.length>1?ser.map(function(y){return y.vals[i]}):[],x.tx)}).reverse());
     var map={},by={},mx=1;H.hours.forEach(function(x){var v=rowSum(x[1],1);map[x[0]]=v;by[x[0]]=x[1];mx=Math.max(mx,v)});
     var w=width("heat"),l=74,cw=(w-l)/24,ch=24,s='<svg viewBox="0 0 '+w+" "+(7*ch+20)+'" height="'+(7*ch+20)+'" role="img">',rows=[],d0=new Date(nowS()*1e3);d0.setHours(0,0,0,0);
@@ -764,7 +811,8 @@ function drawRadio(){
   function col(i,f){return sl.map(function(s){return s[i]==null?null:f?f(s[i]):s[i]})}
   function ln(id,series,opt){chart(id,sl.length>1?lines(id,series,TM,opt):empty(T("Not enough data yet. A value is stored every 5 minutes.")),[T("Time")].concat(series.map(function(s){return s.name})),TM.map(function(t,i){return[when(t)].concat(series.map(function(s){return s.vals[i]==null?null:opt.fmt(s.vals[i])}))}).reverse())}
   var air=function(ms){return ms/3000},all=sfOn(),many=sfAll().length>1;
-  ln("air",[{name:many?T("Receiving, {0}",F?"SF"+F:T("all SFs")):T("Receiving"),color:"#338ced",vals:col(8,function(x){return air(rowSum(x,2))})}].concat(!F||F===mainSf()?[{name:T("Sending"),color:"#e76624",vals:col(4,air)}]:[]),{zero:1,fmt:function(v){return pc(v,v<10?1:0)}});
+  ln("air",[{name:many?T("Receiving, {0}",F?"SF"+F:T("all SFs")):T("Receiving"),color:F?SFC[F]:"#338ced",vals:col(8,function(x){return air(rowSum(x,2))})}].concat([{name:T("Sending"),color:F?"#dbe4f0":"#e76624",vals:sl.map(function(s){var v=txAir(s);return v==null?null:air(v)})}]),{zero:1,fmt:function(v){return pc(v,v<10?1:0)}});
+  sub("noise",whole(T("Lower is better")));
   ln("noise",[{name:T("Noise floor"),color:"#338ced",vals:col(5,function(v){return v||null})}],{pad:3,fmt:function(v){return Math.round(v)+" dBm"}});
   var sn=all.map(function(f){return{name:many?sfName(f):T("Average SNR"),color:many?SFC[f]:"#338ced",vals:col(8,function(x){return x.some(function(y){return y[0]===f})?rowSf(x,f,3):null})}}).filter(function(x){return x.vals.some(function(v){return v!=null})});
   ln("asnr",sn.length?sn:[{name:T("Average SNR"),color:"#338ced",vals:col(8,function(){return null})}],{pad:2,fmt:db});
@@ -788,10 +836,10 @@ function sfList(n){var a=[];for(var i=5;i<13;i++)if(n.sm&(1<<i))a.push("SF"+i);r
 function drawNodes(){
   if(!N){put("ntable",empty(T("Loading…")));return}
   var f=find.toLowerCase(),t=nowS();
-  var rows=N.nodes.filter(function(n){return heardOn(n)&&(!f||n.n.toLowerCase().indexOf(f)>=0||n.k.indexOf(f)===0)});
+  var all=nodes(),rows=all.filter(function(n){return(!f||n.n.toLowerCase().indexOf(f)>=0||n.k.indexOf(f)===0)});
   var get={n:function(n){return nm(n).toLowerCase()},t:function(n){return T(dev(n.t).n)},l:function(n){return n.l},km:function(n){var d=km(n);return d==null?-1:d},h:function(n){return n.h},snr:function(n){return n.snr==null?-99:n.snr},sm:function(n){return n.sm},c:function(n){return n.c}}[sortBy];
   rows.sort(function(a,b){var x=get(a),y=get(b);return(x<y?-1:x>y?1:0)*sortDir});
-  q("#sx-ncount").textContent=T("{0} of {1} nodes",rows.length,N.nodes.length)+(N.nodes.length>=N.max?" "+T("(list full; a new node replaces the one not heard for the longest time)"):"");
+  q("#sx-ncount").textContent=T("{0} of {1} nodes",rows.length,all.length)+(N.nodes.length>=N.max?" "+T("(list full; a new node replaces the one not heard for the longest time)"):"");
   var th=[["n",T("Node")],["t",T("Type")],["l",T("Last heard")],["km",T("Distance")],["h",T("Relays")],["snr",T("Direct signal")],["sm",T("Heard on")],["c",T("Adverts")]];
   put("ntable",rows.length?"<table><tr>"+th.map(function(h){return'<th data-s="'+h[0]+'">'+h[1]+(sortBy===h[0]?(sortDir<0?" ↓":" ↑"):"")+"</th>"}).join("")+"</tr>"+rows.map(function(n){
     var tag=n.f&&L&&L.since&&n.f-L.since>86400&&t-n.f<86400?'<span class="sx-tag">'+T("new")+'</span>':n.l&&t-n.l>172800&&n.c>2?'<span class="sx-tag">'+T("silent")+'</span>':"";
@@ -845,8 +893,8 @@ function merc(lat,lon){var s=Math.sin(Math.max(-85,Math.min(85,lat))*Math.PI/180
 function fit(c,h){var r=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);c.style.height=h+"px"}var g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);return g}
 function mapH(){return Math.max(340,Math.min(700,window.innerHeight-250))}
 function scale(){return 256*Math.pow(2,M.z)}
-function placed(){return N?N.nodes.filter(function(n){return n.lat!=null}):[]}
-function shown(){return placed().filter(function(n){return heardOn(n)&&!M.hide[DEV[n.t]?n.t:0]})}
+function placed(){return N?nodes().filter(function(n){return n.lat!=null}):[]}
+function shown(){return placed().filter(function(n){return!M.hide[DEV[n.t]?n.t:0]})}
 function mapFit(){
   var a=placed();if(home&&a.length){a=a.slice().sort(function(x,y){return km(x)-km(y)});a=a.slice(0,Math.max(1,Math.ceil(a.length*.9)))}   // a stray position must not zoom out to the world
   var p=a.map(function(n){return merc(n.lat,n.lon)});if(home)p.push(merc(home.lat,home.lon));if(!p.length)return;
@@ -924,15 +972,15 @@ function pulse(e){   // a packet runs along the relays whose positions are known
 }
 function mapBar(){
   var b=q("#sx-mapbar");if(!b)return;
-  var cnt={};placed().filter(heardOn).forEach(function(n){var t=DEV[n.t]?n.t:0;cnt[t]=(cnt[t]||0)+1});
+  var cnt={};placed().forEach(function(n){var t=DEV[n.t]?n.t:0;cnt[t]=(cnt[t]||0)+1});
   put("mapbar",[2,1,3,4,0].filter(function(t){return t||cnt[0]}).map(function(t){return'<button class="sx-chip'+(M.hide[t]?"":" on")+'" data-t="'+t+'" aria-pressed="'+!M.hide[t]+'">'+icon(t)+T(DEV[t].p)+" "+(cnt[t]||0)+"</button>"}).join("")
     +'<button class="sx-chip'+(M.links?" on":"")+'" data-links="1" aria-pressed="'+M.links+'">'+T("Direct links")+'</button><button class="sx-btn" data-radar="1" style="margin-left:auto">'+(M.radar||M.failed?T("Show street map"):T("Show radar"))+"</button>");
-  var no=N?N.nodes.length-placed().length:0;
+  var no=N?nodes().length-placed().length:0;
   put("mapnote",(M.failed?T("No internet connection to the map server, showing the radar instead.")+" ":"")+(no?T("{0} known node does not send a position and can't be shown here; see the Nodes page.|{0} known nodes do not send a position and can't be shown here; see the Nodes page.",no)+" ":"")+T("Lighter, thicker links = better signal. Faded = not heard for 2 days.")+(home?"":" "+T("Set this node's position on the Radio tab to see distances and links.")));
   put("att",M.radar||M.failed?"":'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>');
 }
 function mapInfo(){
-  var n=M.sel&&byKey[M.sel];
+  var n=M.sel&&(nodes().filter(function(x){return x.k===M.sel})[0]||byKey[M.sel]);
   if(!n){put("info","");return}
   function r(a,b){return"<p>"+a+"<span>"+b+"</span></p>"}
   put("info",'<div class="sx-info"><button aria-label="'+T("Close")+'" data-close="1">×</button><b>'+icon(n.t)+" "+esc(nm(n))+"</b>"+r(T("Type"),T(dev(n.t).n))+r(T("Last heard"),ago(n.l))+r(T("Distance"),kms(km(n)))+r(T("Path"),n.h?T("over {0} relay|over {0} relays",n.h):T("direct"))
@@ -965,14 +1013,14 @@ var AREAS=[["safe",K("Security"),K("Who can get in and change something")],["mes
 function isPrivate(h){h=String(h).replace(/^\w+:\/\//,"").replace(/[:\/].*/,"");return/^(10\.|192\.168\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)||/\.(local|lan|home|internal|fritz\.box)$/.test(h)||h.indexOf(".")<0}
 function median(a){a=a.filter(function(x){return x!=null}).sort(function(x,y){return x-y});return a.length?a[a.length>>1]:null}
 function neighbours(){   // relays heard directly in the last 24 hours, on the SF with the most of them: each SF is a mesh of its own
-  var t=nowS()-86400,n={};N.relays.forEach(function(r){if(r[3]>t&&r[0].length>=4&&!isMe(r[0]))r[1].forEach(function(y){if(y[1]>=10)n[y[0]]=(n[y[0]]||0)+1})});
+  var t=nowS()-86400,n={};N.relays.forEach(function(r){if(r[3]>t&&r[0].length>=4&&!isMe(r[0]))r[1].forEach(function(y){if(hit(y[0])&&y[1]>=10)n[y[0]]=(n[y[0]]||0)+1})});
   return Math.max.apply(null,[0].concat(Object.keys(n).map(function(f){return n[f]})))}
 /* ---- timing, judged by what the node measured ----
    L.changes, newest first: [time,setting,was,is,[[sf,repeated,first,carried on,wait ms in all] before it ...]].
    Settings as in NodeStatistics::Setting; 6 = frequency, bandwidth or SF, which makes it another mesh. */
 var SET=["txdelay","rxdelay","cad","int.thresh","tx","radio.rxgain"];
 function setVal(k,v){return k<2?String(v/100):k===2||k===5?v?"on":"off":String(v)}
-function counts(a){var o={};a.forEach(function(x){o[x[0]]=x.slice(1,5)});return o}
+function counts(a){var o={};a.forEach(function(x){if(hit(x[0]))o[x[0]]=x.slice(1,5)});return o}
 function countsNow(){return counts((L.rep||[]).map(function(x){return[x[0],x[1],x[2],x[3],x[4]*x[1]]}))}
 function less(a,b){var o={};Object.keys(a).forEach(function(f){var y=b[f]||[0,0,0,0];o[f]=a[f].map(function(v,i){return Math.max(0,v-y[i])})});return o}
 // Per SF since the last change: n repeated, first, carried on, held = ms from hearing a packet to
@@ -1006,7 +1054,7 @@ function drawEffects(){
       +(ready&&!day&&!e.i?'<p class="sub" style="margin:8px 0 0">'+T("This is a first impression. Traffic differs between day and night, so wait a full day before you decide.")+"</p>":"")
       +(k<0&&!e.i&&e.x.length===1?'<div class="sx-bar"><button class="sx-btn" data-back="1"'+(A.busy?" disabled":"")+">"+T("Undo")+"</button></div>":"")+"</div>"}).join("");
 }
-function fate(){var o={all:0,ok:0,why:[0,0,0,0,0,0,0,0],days:(L.fate||[]).length};(L.fate||[]).forEach(function(d){for(var i=0;i<8;i++){o.why[i]+=d[i+1];o.all+=d[i+1]}});o.ok=o.why[0];return o}
+function fate(){var a=F?(L.fates||[]).filter(function(x){return x[1]===F}).map(function(x){return x.slice(1)}):L.fate||[],o={all:0,ok:0,why:[0,0,0,0,0,0,0,0],days:a.length};a.forEach(function(d){for(var i=0;i<8;i++){o.why[i]+=d[i+1];o.all+=d[i+1]}});o.ok=o.why[0];return o}
 function advice(){
   if(!L||!N||!H||!S||!U||!st.cfg)return null;
   var o=[],good=[],c=st.cfg.radio,m=st.cfg.mqtt,rep=c.repeat,r=reps(),fa=fate(),t=nowS(),old=L.since&&t-L.since>86400;
@@ -1042,7 +1090,7 @@ function advice(){
         {plus:T("A higher limit helps where distant places are only reached over many hops."),care:T("Every further hop costs everybody airtime. If nobody is missing out, leave it."),set:"set flood.max "+Math.min(64,c.flood_max*2),undo:"set flood.max "+c.flood_max});
       if(!o.some(function(x){return x.id==="uns"||x.id==="reg"||x.id==="max"}))ok("mesh",T("{0} of the packets that could be passed on were passed on",pct(fa.ok,fa.all)));
     }
-    var ad=sum(L.sfs.map(function(x){return x.tair[4]})),al=sum(L.sfs.map(function(x){return sum(x.tair)})),fv=c.flood_max_advert;
+    var ta=totArr("tair",16),ad=ta[4],al=sum(ta),fv=c.flood_max_advert;
     if(fv>=Math.min(16,c.flood_max)&&fv>8&&al&&ad>al*.25)add("tip","mesh","adv",T("Adverts use {0} of the airtime",pct(ad,al)),T("They are passed on for up to {0} hop (flood.max.advert).|They are passed on for up to {0} hops (flood.max.advert).",fv),
       {plus:T("A limit of 8 keeps announcements in the area where they are useful. Messages are not affected."),care:T("Far away nodes appear in contact lists less often."),set:"set flood.max.advert 8",undo:"set flood.max.advert "+fv});
     else ok("mesh",T("Adverts are passed on for up to {0} hop|Adverts are passed on for up to {0} hops",Math.min(fv,c.flood_max)));
@@ -1068,7 +1116,7 @@ function advice(){
   var by=(U.hash_mode+1)*2,same=N.nodes.filter(function(n){return n.t===2&&L.self&&n.k.slice(0,6)!==L.self&&n.k.slice(0,by)===L.self.slice(0,by)});
   if(same.length)add("tip","mesh","id",T("Another repeater has the same short ID as you"),T("{1} also starts with “{2}”.|{1} also start with “{2}”.",same.length,names(same),L.self.slice(0,by)),
     U.hash_mode<2?{plus:T("With {0}-byte IDs in the packets you send, paths are clear again.",String(U.hash_mode+2)),care:T("Repeaters with firmware older than 1.14 do not pass on packets with longer IDs."),set:"set path.hash.mode "+(U.hash_mode+1),undo:"set path.hash.mode "+U.hash_mode}:{plus:T("Only a new key would change that.")});
-  else if(!U.hash_mode){var lg=evs.filter(function(e){return!e[2]&&e[4]&&e[5]}),l2=lg.filter(function(e){return e[12]>1}).length;
+  else if(!U.hash_mode){var lg=evs.filter(function(e){return!e[2]&&e[4]&&e[5]&&hit(e[6])}),l2=lg.filter(function(e){return e[12]>1}).length;
     if(lg.length>=40&&l2>lg.length*.5)add("tip","mesh","id",T("Most of the mesh already uses longer IDs"),T("{0} of the recent packets do. Yours still carry 1-byte IDs, of which there are only 254.",pct(l2,lg.length)),{plus:T("Longer IDs make paths clear and maps more accurate."),care:T("Repeaters with firmware older than 1.14 do not pass on packets with longer IDs."),set:"set path.hash.mode 1",undo:"set path.hash.mode 0"});
     else ok("mesh",T("Nobody around has the same short ID as you"))}
   else ok("mesh",T("Your packets carry {0}-byte IDs, and nobody around has the same",String(U.hash_mode+1)));
@@ -1094,7 +1142,7 @@ function advice(){
     if(nf>best+13)add("tip","air","noise",T("There is noise around your antenna"),T("The noise floor is usually {0} dBm; at a quiet place it would be near {1} dBm. That covers weak signals.",nf,dec(best,0)),{plus:T("Typical sources are power supplies, USB cables, LED lamps and solar controllers. Move the node or antenna a little and watch what changes."),go:"spectrum",label:T("See it on the Spectrum page")});
     else ok("air",T("The noise floor is fine ({0} dBm)",nf))}
   if(S.recv+S.rx_err>200&&S.rx_err>(S.recv+S.rx_err)*.45)add("tip","air","err",T("{0} of the packets arrived damaged",pct(S.rx_err,S.recv+S.rx_err)),T("{0} since the last restart: too weak, or several at once.",S.rx_err),{plus:T("A better antenna position helps against weak signals; a longer pause at the repeaters against collisions."),go:"spectrum",label:T("Look for interference")});
-  (String(c.extra_sf||"").match(/\d+/g)||[]).map(Number).forEach(function(f){var x=per(f),n=H.hours.reduce(function(a,h){return a+rowSf(h[1],f,1)},0);if(old&&!n)add("info","air","sf"+f,T("Nobody has been heard on {0}","SF"+f),x&&x.last?T("Not one packet in the last 7 days; the last one was {0}.",ago(x.last)):T("Not one packet in the last 7 days."),{plus:T("You can keep listening, it costs next to nothing. If you do not need it, remove it on the Radio tab: your own adverts are then sent once less."),tab:"radio",label:T("Open the Radio tab")});else if(n)ok("air",T("{1} is in use: {0} packet in the last 7 days|{1} is in use: {0} packets in the last 7 days",n,"SF"+f))});
+  (String(c.extra_sf||"").match(/\d+/g)||[]).map(Number).filter(hit).forEach(function(f){var x=per(f),n=H.hours.reduce(function(a,h){return a+rowSf(h[1],f,1)},0);if(old&&!n)add("info","air","sf"+f,T("Nobody has been heard on {0}","SF"+f),x&&x.last?T("Not one packet in the last 7 days; the last one was {0}.",ago(x.last)):T("Not one packet in the last 7 days."),{plus:T("You can keep listening, it costs next to nothing. If you do not need it, remove it on the Radio tab: your own adverts are then sent once less."),tab:"radio",label:T("Open the Radio tab")});else if(n)ok("air",T("{1} is in use: {0} packet in the last 7 days|{1} is in use: {0} packets in the last 7 days",n,"SF"+f))});
 
   /* running */
   if(ownClock())add("warn","run","clock",T("The clock of this node seems to be wrong"),T("Most other nodes disagree with it."),{plus:T("Adverts and messages carry the wrong time. Check the NTP server on the MQTT tab."),tab:"mqtt",label:mqttTab});else ok("run",T("The clock agrees with the other nodes"));
@@ -1116,7 +1164,7 @@ function drawImprove(){
   var a=advice();if(!a){put("adv",'<div class="sx-c w">'+empty(T("Comparing the settings with what was heard…"))+"</div>");return}
   var n=advCount(a),wn=a.list.filter(function(x){return x.l==="warn"}).length;
   put("advtop",'<div class="sx-c w" style="margin-bottom:12px"><div class="sx-big">'+(n?T("{0} thing you could improve|{0} things you could improve",n):T("Nothing needs to change"))+'</div><p style="font-size:14px;margin:6px 0 0;line-height:1.5;color:#b9c6d8">'
-    +(wn?T("{0} point should be looked at soon.|{0} points should be looked at soon.",wn)+" ":"")+T("Tap a line to see the reasons. Nothing is changed unless you confirm it.")+(n?" "+T("It is best to change one thing at a time and give it a few days."):"")+"</p>"
+    +(wn?T("{0} point should be looked at soon.|{0} points should be looked at soon.",wn)+" ":"")+(F?T("The packets counted here are those on {0}. The settings themselves always apply to all spreading factors.","SF"+F)+" ":"")+T("Tap a line to see the reasons. Nothing is changed unless you confirm it.")+(n?" "+T("It is best to change one thing at a time and give it a few days."):"")+"</p>"
     +A.undo.map(function(u,i){return'<div class="sx-undo"><span>'+T("Changed: {0}","<code>"+esc(u[0])+"</code>")+"</span>"+(u[1]?'<button class="sx-btn" data-undo="'+i+'"'+(A.busy?" disabled":"")+">"+T("Undo")+"</button>":"")+"</div>"}).join("")+"</div>"+drawEffects());
   put("adv",AREAS.map(function(r){var l=a.list.filter(function(x){return x.a===r[0]}),g=a.good.filter(function(x){return x[0]===r[0]});
     return'<div class="sx-c"><h4>'+T(r[1])+'</h4><div class="sub">'+T(r[2])+"</div>"+l.map(function(x){var k=MARK[x.l],op=A.open===x.id;
@@ -1292,13 +1340,16 @@ function specEvents(){
 
 /* ---------- running ---------- */
 function filterBar(){
-  var a=sfAll();if(F&&a.indexOf(F)<0)F=chosen=0;
-  put("filter",a.length<2?"":[0].concat(a.filter(Boolean)).map(function(f){return'<button class="sx-chip'+(F===f?" on":"")+'" data-sf="'+f+'" aria-pressed="'+(F===f)+'">'+(f?'<i style="width:10px;height:10px;border-radius:3px;background:'+SFC[f]+'"></i>SF'+f+(f===mainSf()?" ("+T("main")+")":""):T("All SFs together"))+"</button>"}).join(""));
-  q("#sx-filter").style.display=a.length<2||NOSF[view]?"none":"";
+  var a=sfAll();if(F&&a.indexOf(F)<0)F=0;
+  var hide=a.length<2||view==="smart";
+  put("filter",hide?"":'<div class="sx-sw" role="group" aria-label="'+T("Spreading factor")+'">'+[0].concat(a.filter(Boolean)).map(function(f){return'<button data-sf="'+f+'" aria-pressed="'+(F===f)+'"'+(F===f?' class="on" style="--c:'+(f?SFC[f]:"#338ced")+'"':"")+">"+(f?'<i style="background:'+SFC[f]+'"></i>SF'+f+(f===mainSf()?" <small>"+T("main")+"</small>":""):T("All SFs"))+"</button>"}).join("")+"</div>");
+  put("fn",hide||!F?"":(WHOLE[view]?T("This page is about the device as a whole, so it is the same for every spreading factor."):T("Only what was heard and sent on {0}.","SF"+F)+(L&&!L.split?" "+T("The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”."):splitLate()&&nowS()-L.split<604800?" "+T("Some of these values are counted since {0}.",when(L.split)):"")));
+  q("#sx-filter").style.display=hide?"none":"";q("#sx-fn").style.display=hide||!F?"none":"";
 }
 function draw(){
   if(!on)return;
   filterBar();
+  var hd=document.querySelector("header");if(hd)root.style.setProperty("--sx-top",hd.offsetHeight+8+"px");   // the switch stays below the portal's own bar
   var im=q('.sx-nav [data-v=improve]'),ic=advCount(advice());if(im)im.textContent=T("Improve")+(ic?" ("+ic+")":"");
   ({improve:drawImprove,spectrum:drawSpectrum,overview:drawOverview,replay:drawReplay,network:function(){drawNetwork();put("gleg",legend(sfOn().map(function(f){return[sfName(f),SFC[f]]})).replace(/^<div class="sx-leg">|<\/div>$/g,"")+"<span>● "+T("light blue: name known, dark: only its ID")+"</span>")},repeater:drawRepeater,airtime:drawAirtime,live:drawLive,map:function(){mapBar();mapInfo()},traffic:function(){drawTraffic();drawWeek()},radio:function(){drawRadio();drawCompass()},nodes:drawNodes,health:drawHealth,smart:function(){}})[view]();
 }
@@ -1309,7 +1360,7 @@ function frame(){
 }
 function go(v){
   if(!VIEWS.some(function(x){return x[0]===v}))return;   // not offered by this host
-  view=v;tables={};lastSeq=0;tip("");F=NOSF[v]?0:chosen;G.hot=G.sel=G.drag=null;G.pulses=[];
+  view=v;tables={};lastSeq=0;tip("");G.hot=G.sel=G.drag=null;G.pulses=[];
   root.querySelectorAll(".sx-nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});
   q("#sx-body").innerHTML=(INTRO[v]&&!(HOST&&v==="smart")?'<p class="sx-intro">'+T(INTRO[v])+"</p>":"")+LAYOUT[v]();
   var nb=q(".sx-nav button.on"),nv=q(".sx-nav");nv.scrollLeft=nb.offsetLeft-nv.offsetLeft-nv.clientWidth/2+nb.offsetWidth/2;
@@ -1350,7 +1401,7 @@ function poll(){
     var rx={};j.sfs.forEach(function(x){rx[x.sf]=x.rx});rates.push([Date.now()/1e3,rx]);while(rates.length>2&&rates[rates.length-1][0]-rates[0][0]>60)rates.shift();
     setLive(true,T("live"));
     var t=Date.now();
-    if(view==="replay"&&t>due.flows)return part("flows").then(function(f){R.list=f.flows;due.flows=t+5000;var x=R.f&&R.list.filter(function(y){return y[0]===R.f[0]})[0];if(x)pickFlow(x)});
+    if(view==="replay"&&t>due.flows)return part("flows").then(function(f){R.list=f.flows;due.flows=t+5000;var x=R.f&&R.on===F&&flowList().filter(function(y){return y[0]===R.f[0]})[0];if(x)pickFlow(x)});
     if(t>due.nodes)return part("nodes"+(q1=since(N,"n"))).then(function(n){if(q1){n.nodes=merge(N.nodes,n.nodes,function(x){return x.k});n.relays=merge(N.relays,n.relays,function(x){return x[0]});n.edges=merge(N.edges,n.edges,function(x){return x[0]+">"+x[1]})}N=n;byKey={};n.nodes.forEach(function(x){byKey[x.k]=x});buildCanon();due.nodes=t+20000});
     if(t>due.history)return part("history"+(q1=since(H,"h"))).then(function(h){if(q1){var at=function(x){return x[0]};h.slots=merge(H.slots,h.slots,at,288);h.hours=merge(H.hours,h.hours,at,168);h.week=merge(H.week,h.week,at,168)}H=h;due.history=t+60000});
     if(!U&&!A.busy&&!HOST)return part("setup").then(function(u){U=u});
@@ -1370,7 +1421,7 @@ var tipEl;
 function tip(t,e){tipEl.style.display=t?"block":"none";if(!t)return;tipEl.textContent=t;var b=tipEl.getBoundingClientRect();tipEl.style.left=Math.max(6,Math.min(innerWidth-b.width-6,e.clientX+14))+"px";tipEl.style.top=(e.clientY+18+b.height>innerHeight?e.clientY-b.height-10:e.clientY+18)+"px"}
 function shell(){   // everything around the views; drawn again when the language changes
   root.innerHTML='<div class="sx-top"><h3>'+T("Statistics")+'</h3><div class="sx-live"><i></i><span>'+(L?T("live"):T("connecting…"))+'</span></div><select id="sx-lang" aria-label="'+T("Language")+'">'+LANGS.map(function(l){return'<option value="'+l[0]+'" lang="'+l[0]+'"'+(l[0]===LG?" selected":"")+">"+l[1]+"</option>"}).join("")
-    +'</select></div><div class="sx-nav">'+VIEWS.map(function(v){return'<button data-v="'+v[0]+'">'+T(v[1])+"</button>"}).join("")+'</div><div class="sx-bar" id="sx-filter"></div><div id="sx-body"></div>';
+    +'</select></div><div class="sx-bar" id="sx-filter"></div><div class="sx-nav">'+VIEWS.map(function(v){return'<button data-v="'+v[0]+'">'+T(v[1])+"</button>"}).join("")+'</div><div id="sx-fn"></div><div id="sx-body"></div>';
   q("#sx-lang").onchange=function(){var l=this.value,e=this;e.disabled=true;
     setLang(l).then(function(){try{localStorage.setItem("sx-lang",l)}catch(x){}W.err="";shell();if(on)go(view)}).catch(function(){e.disabled=false;e.value=LG;toast(T("The language could not be loaded"))})};
 }
@@ -1381,8 +1432,8 @@ function init(){
   root.addEventListener("click",function(e){
     var b=e.target.closest("[data-v],[data-s],tr[data-k],[data-t],[data-sf],[data-links],[data-radar],[data-close],[data-flow],[data-adv],[data-ask],[data-yes],[data-no],[data-undo],[data-back],[data-tab],[data-band],[data-hold],[data-smart],[data-smartask]");if(!b)return;var d=b.dataset;
     if(d.v)go(d.v);
-    else if(d.sf){F=chosen=+d.sf;draw()}
-    else if(d.flow){var fl=R.list.filter(function(x){return x[0]===+d.flow})[0];if(fl){pickFlow(fl,1);drawReplay();if(innerWidth<=900)q("#sx-rtitle").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
+    else if(d.sf){F=+d.sf;tip("");G.hot=G.sel=null;G.pulses=[];M.pulses=[];draw()}
+    else if(d.flow){var fl=flowList().filter(function(x){return x[0]===+d.flow})[0];if(fl){pickFlow(fl,1);drawReplay();if(innerWidth<=900)q("#sx-rtitle").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
     else if(d.s){if(sortBy===d.s)sortDir=-sortDir;else{sortBy=d.s;sortDir=d.s==="n"||d.s==="t"||d.s==="h"?1:-1}drawNodes()}
     else if(d.k){var n=byKey[d.k];if(!n||n.lat==null){toast(T("This node does not send a position"));return}M.sel=d.k;M.hide={};go("map");var m=merc(n.lat,n.lon);M.cx=m[0];M.cy=m[1];M.z=Math.max(M.z,11);M.ready=true}
     else if(d.t){M.hide[d.t]=!M.hide[d.t];mapBar()}

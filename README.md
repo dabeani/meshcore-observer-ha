@@ -55,6 +55,12 @@ several repeaters you choose for each one. The sensors are normal entities and s
 
 *All pictures come from a simulator. Names, positions and values are invented.*
 
+If the repeater receives on several spreading factors (SF), the switch at the top shows every view for all of
+them together or for a single one. With an older firmware some values exist only as a total; the page then
+shows "—".
+
+![Only SF8](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-sf8.jpg)
+
 *Replay* and the exact position of the repeater need the *Latest build* of the [firmware](https://github.com/dabeani/meshcore-observer/releases). With an older one
 the map is centred on the location set in Home Assistant. The map pictures come from OpenStreetMap; without
 internet the page shows a radar instead.

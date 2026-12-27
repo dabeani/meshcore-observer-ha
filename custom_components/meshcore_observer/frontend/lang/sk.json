@@ -749,7 +749,6 @@
  "Typical (dBm)": "Typicky (dBm)",
  "Strongest (dBm)": "Najviac (dBm)",
  "In use": "Obsadené",
- "All SFs together": "Všetky SF spolu",
  "light blue: name known, dark: only its ID": "svetlomodrá: názov je známy, tmavá: len ID",
  "live": "naživo",
  "no connection, retrying": "bez spojenia, skúšam znova",
@@ -801,5 +800,19 @@
  "Brightness": "Jas",
  "Settings": "Nastavenia",
  "Smart home": "Inteligentná domácnosť",
- "This web portal does not start by itself after a restart, and Home Assistant needs it. Switch on its automatic start in the settings.": "Tento webový portál sa po reštarte nespustí sám a Home Assistant ho potrebuje. Zapni jeho automatické spustenie v nastaveniach."
+ "This web portal does not start by itself after a restart, and Home Assistant needs it. Switch on its automatic start in the settings.": "Tento webový portál sa po reštarte nespustí sám a Home Assistant ho potrebuje. Zapni jeho automatické spustenie v nastaveniach.",
+ "whole device, the same for every SF": "celé zariadenie, rovnaké pre každý SF",
+ "{0} of the packets on {1} also appear on another spreading factor.": "{0} paketov na {1} sa objaví aj na inom faktore rozprestretia.",
+ "Probably carried across by: {0}.": "Pravdepodobne ich prenáša: {0}.",
+ "not counted per SF yet": "zatiaľ sa nepočíta podľa SF",
+ "{0} of {1} different packets on {2} were also heard on another spreading factor.": "{0} z {1} rôznych paketov na {2} bolo počuť aj na inom faktore rozprestretia.",
+ "Counted since {0}.": "Počítané od {0}.",
+ "last hour, sent and readable packets on {0}": "posledná hodina, odoslané a čitateľné pakety na {0}",
+ "of the last hour, on {0}": "poslednej hodiny, na {0}",
+ "The packets counted here are those on {0}. The settings themselves always apply to all spreading factors.": "Tu sa počítajú len pakety na {0}. Samotné nastavenia platia vždy pre všetky faktory rozprestretia.",
+ "All SFs": "Všetky SF",
+ "This page is about the device as a whole, so it is the same for every spreading factor.": "Táto stránka opisuje celé zariadenie, preto je pre každý faktor rozprestretia rovnaká.",
+ "Only what was heard and sent on {0}.": "Len to, čo bolo počuté a odoslané na {0}.",
+ "The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”.": "Firmvér tohto opakovača nepočíta všetko podľa faktora rozprestretia; čo chýba, je označené „—“.",
+ "Some of these values are counted since {0}.": "Niektoré z týchto hodnôt sa počítajú od {0}."
 }

@@ -749,7 +749,6 @@
  "Typical (dBm)": "Jellemző (dBm)",
  "Strongest (dBm)": "Legerősebb (dBm)",
  "In use": "Foglalt",
- "All SFs together": "Minden SF együtt",
  "light blue: name known, dark: only its ID": "világoskék: a név ismert, sötét: csak az azonosító",
  "live": "élő",
  "no connection, retrying": "nincs kapcsolat, újrapróbálás",
@@ -801,5 +800,19 @@
  "Brightness": "Fényerő",
  "Settings": "Beállítások",
  "Smart home": "Okosotthon",
- "This web portal does not start by itself after a restart, and Home Assistant needs it. Switch on its automatic start in the settings.": "Ez a webes portál újraindítás után nem indul el magától, pedig a Home Assistantnak szüksége van rá. Kapcsold be az automatikus indítását a beállításokban."
+ "This web portal does not start by itself after a restart, and Home Assistant needs it. Switch on its automatic start in the settings.": "Ez a webes portál újraindítás után nem indul el magától, pedig a Home Assistantnak szüksége van rá. Kapcsold be az automatikus indítását a beállításokban.",
+ "whole device, the same for every SF": "az egész készülék, minden SF-nél ugyanaz",
+ "{0} of the packets on {1} also appear on another spreading factor.": "A(z) {1} csomagjainak {0}-a más szórási tényezőn is megjelenik.",
+ "Probably carried across by: {0}.": "Valószínűleg ez viszi át: {0}.",
+ "not counted per SF yet": "SF-enként még nincs számlálva",
+ "{0} of {1} different packets on {2} were also heard on another spreading factor.": "A(z) {2} {1} különböző csomagjának {0}-a más szórási tényezőn is hallható volt.",
+ "Counted since {0}.": "Számlálás kezdete: {0}.",
+ "last hour, sent and readable packets on {0}": "utolsó óra, elküldött és olvasható csomagok, {0}",
+ "of the last hour, on {0}": "az utolsó órából, {0}",
+ "The packets counted here are those on {0}. The settings themselves always apply to all spreading factors.": "Itt csak a(z) {0} csomagjai számítanak. Maguk a beállítások mindig minden szórási tényezőre érvényesek.",
+ "All SFs": "Minden SF",
+ "This page is about the device as a whole, so it is the same for every spreading factor.": "Ez az oldal az egész készülékről szól, ezért minden szórási tényezőnél ugyanaz.",
+ "Only what was heard and sent on {0}.": "Csak az, ami ezen hallható volt vagy elment: {0}.",
+ "The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”.": "Ennek az átjátszónak a firmware-e nem számlál mindent szórási tényezőnként; a hiányzó érték helyén „—” áll.",
+ "Some of these values are counted since {0}.": "Néhány érték számlálásának kezdete: {0}."
 }
