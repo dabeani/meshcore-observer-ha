@@ -814,5 +814,21 @@
  "This page is about the device as a whole, so it is the same for every spreading factor.": "Ez az oldal az egész készülékről szól, ezért minden szórási tényezőnél ugyanaz.",
  "Only what was heard and sent on {0}.": "Csak az, ami ezen hallható volt vagy elment: {0}.",
  "The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”.": "Ennek az átjátszónak a firmware-e nem számlál mindent szórási tényezőnként; a hiányzó érték helyén „—” áll.",
- "Some of these values are counted since {0}.": "Néhány érték számlálásának kezdete: {0}."
+ "Some of these values are counted since {0}.": "Néhány érték számlálásának kezdete: {0}.",
+ "Receiver gain": "A vevő erősítése",
+ "How far the receiver turned itself up for each packet": "Mennyire erősített a vevő az egyes csomagoknál",
+ "Transmitters off frequency": "Frekvenciától eltérő adók",
+ "Compared with the middle of all nodes heard directly": "Az összes közvetlenül hallott csomópont középértékéhez képest",
+ "Step {0} of 13": "{0}. fokozat a 13-ból",
+ "Step": "Fokozat",
+ "Step 13 is the highest gain and hears the weakest signals. For a strong signal the receiver turns itself down, and weak nodes are not heard at that moment.": "A 13. fokozat a legnagyobb erősítés, ez hallja a leggyengébb jeleket. Erős jelnél a vevő visszaveszi az erősítést, és abban a pillanatban a gyenge csomópontokat nem hallja.",
+ "{0} of the packets since {1} came in at step 6 or lower.": "A csomagok {0}-a {1} óta a 6. vagy alacsonyabb fokozaton érkezett.",
+ "{0} transmitter is noticeably off.|{0} transmitters are noticeably off.": "{0} adó észrevehetően eltér.",
+ "All transmitters are close together.": "Minden adó közel van egymáshoz.",
+ "LoRa copes with about a quarter of the bandwidth, here {0} kHz. The further off a node is, the sooner its weak packets are lost.": "A LoRa a sávszélesség nagyjából negyedét viseli el, itt {0} kHz-et. Minél nagyobb egy csomópont eltérése, annál hamarabb elvesznek a gyenge csomagjai.",
+ "The middle of all is {0} from the frequency of this node.": "A középérték {0} eltérésre van ennek a csomópontnak a frekvenciájától.",
+ "Off by": "Eltérés",
+ "Share of the bandwidth": "A sávszélesség aránya",
+ "far off": "nagyon eltér",
+ "noticeable": "észrevehető"
 }

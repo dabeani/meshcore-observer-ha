@@ -814,5 +814,21 @@
  "This page is about the device as a whole, so it is the same for every spreading factor.": "Diese Seite beschreibt das ganze Gerät und ist deshalb für jeden Spreading-Faktor gleich.",
  "Only what was heard and sent on {0}.": "Nur, was auf {0} gehört und gesendet wurde.",
  "The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”.": "Die Firmware dieses Repeaters zählt nicht alles pro Spreading-Faktor; was fehlt, steht als „—“.",
- "Some of these values are counted since {0}.": "Einige dieser Werte werden seit {0} gezählt."
+ "Some of these values are counted since {0}.": "Einige dieser Werte werden seit {0} gezählt.",
+ "Receiver gain": "Verstärkung des Empfängers",
+ "How far the receiver turned itself up for each packet": "Wie weit sich der Empfänger für jedes Paket aufgedreht hat",
+ "Transmitters off frequency": "Sender neben der Frequenz",
+ "Compared with the middle of all nodes heard directly": "Verglichen mit der Mitte aller direkt gehörten Knoten",
+ "Step {0} of 13": "Stufe {0} von 13",
+ "Step": "Stufe",
+ "Step 13 is the highest gain and hears the weakest signals. For a strong signal the receiver turns itself down, and weak nodes are not heard at that moment.": "Stufe 13 ist die höchste Verstärkung und hört die schwächsten Signale. Bei einem starken Signal regelt sich der Empfänger herunter, und schwache Knoten hört er in diesem Moment nicht.",
+ "{0} of the packets since {1} came in at step 6 or lower.": "{0} der Pakete seit {1} kamen auf Stufe 6 oder darunter an.",
+ "{0} transmitter is noticeably off.|{0} transmitters are noticeably off.": "{0} Sender liegt merklich daneben.|{0} Sender liegen merklich daneben.",
+ "All transmitters are close together.": "Alle Sender liegen nah beieinander.",
+ "LoRa copes with about a quarter of the bandwidth, here {0} kHz. The further off a node is, the sooner its weak packets are lost.": "LoRa verträgt etwa ein Viertel der Bandbreite, hier {0} kHz. Je weiter ein Knoten daneben liegt, desto eher gehen seine schwachen Pakete verloren.",
+ "The middle of all is {0} from the frequency of this node.": "Die Mitte aller liegt {0} neben der Frequenz dieses Knotens.",
+ "Off by": "Abweichung",
+ "Share of the bandwidth": "Anteil der Bandbreite",
+ "far off": "weit daneben",
+ "noticeable": "merklich"
 }

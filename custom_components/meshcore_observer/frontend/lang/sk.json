@@ -814,5 +814,21 @@
  "This page is about the device as a whole, so it is the same for every spreading factor.": "Táto stránka opisuje celé zariadenie, preto je pre každý faktor rozprestretia rovnaká.",
  "Only what was heard and sent on {0}.": "Len to, čo bolo počuté a odoslané na {0}.",
  "The firmware of this repeater does not count everything per spreading factor; what is missing shows “—”.": "Firmvér tohto opakovača nepočíta všetko podľa faktora rozprestretia; čo chýba, je označené „—“.",
- "Some of these values are counted since {0}.": "Niektoré z týchto hodnôt sa počítajú od {0}."
+ "Some of these values are counted since {0}.": "Niektoré z týchto hodnôt sa počítajú od {0}.",
+ "Receiver gain": "Zosilnenie prijímača",
+ "How far the receiver turned itself up for each packet": "Ako veľmi prijímač zvýšil zosilnenie pri každom pakete",
+ "Transmitters off frequency": "Vysielače mimo frekvencie",
+ "Compared with the middle of all nodes heard directly": "V porovnaní so stredom všetkých priamo počutých uzlov",
+ "Step {0} of 13": "Stupeň {0} z 13",
+ "Step": "Stupeň",
+ "Step 13 is the highest gain and hears the weakest signals. For a strong signal the receiver turns itself down, and weak nodes are not heard at that moment.": "Stupeň 13 je najvyššie zosilnenie a zachytí najslabšie signály. Pri silnom signáli prijímač zosilnenie zníži a slabé uzly v tej chvíli nepočuje.",
+ "{0} of the packets since {1} came in at step 6 or lower.": "{0} paketov od {1} prišlo na stupni 6 alebo nižšom.",
+ "{0} transmitter is noticeably off.|{0} transmitters are noticeably off.": "{0} vysielač je badateľne mimo.|{0} vysielače sú badateľne mimo.|{0} vysielačov je badateľne mimo.",
+ "All transmitters are close together.": "Všetky vysielače sú blízko seba.",
+ "LoRa copes with about a quarter of the bandwidth, here {0} kHz. The further off a node is, the sooner its weak packets are lost.": "LoRa znesie približne štvrtinu šírky pásma, tu {0} kHz. Čím viac je uzol mimo, tým skôr sa jeho slabé pakety stratia.",
+ "The middle of all is {0} from the frequency of this node.": "Stred všetkých je {0} od frekvencie tohto uzla.",
+ "Off by": "Odchýlka",
+ "Share of the bandwidth": "Podiel šírky pásma",
+ "far off": "ďaleko mimo",
+ "noticeable": "badateľné"
 }
