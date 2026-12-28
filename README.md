@@ -78,6 +78,9 @@ internet the page shows a radar instead.
 
 Values are read every 30 seconds, the node list and the values per hour every 5 minutes.
 
+The repeater remembers up to 300 nodes (100 on a Heltec V3). In a larger mesh that list is full: *Nodes heard in
+24 hours* is then a minimum, and *New nodes in 24 hours* is unknown.
+
 Under *Configure* you can show the heard nodes on the map. Add `meshcore_observer` as a geolocation
 source to the map card. You can also switch off the sensors for the signal of each neighbour.
 

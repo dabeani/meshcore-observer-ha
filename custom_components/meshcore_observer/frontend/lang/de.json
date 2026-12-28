@@ -830,5 +830,7 @@
  "Off by": "Abweichung",
  "Share of the bandwidth": "Anteil der Bandbreite",
  "far off": "weit daneben",
- "noticeable": "merklich"
+ "noticeable": "merklich",
+ "{0} node gives a position that cannot be right, it is too strong for that distance: {1}.|{0} nodes give a position that cannot be right, they are too strong for that distance: {1}.": "{0} Knoten gibt eine Position an, die nicht stimmen kann, er ist zu stark für diese Entfernung: {1}.|{0} Knoten geben eine Position an, die nicht stimmen kann, sie sind zu stark für diese Entfernung: {1}.",
+ "Estimated: this radio does not report the coding rate of a packet. Those sent with 4/8 take about 40% longer than counted.": "Geschätzt: Dieses Funkmodul meldet die Coderate eines Pakets nicht. Mit 4/8 gesendete Pakete dauern etwa 40 % länger als gezählt."
 }

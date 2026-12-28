@@ -131,7 +131,7 @@ def _live(v: dict[str, Any], out: dict[Key, Any]) -> None:
         out[("rep_first", str(sf))] = _share(first, n)
         out[("rep_picked", str(sf))] = _share(picked, n)
         out[("rep_wait", str(sf))] = wait / 1000 if n else None
-        out[("own_picked", str(sf))] = _share(own_picked, own)
+        out[("own_picked", str(sf))] = _share(min(own_picked, own), own)   # older firmware counted some that were not ours
     today = next((d for d in v["fate"] if d[0] == now // DAY), None)
     for i, name in enumerate(FATES):
         out[(f"fate_{name}", "")] = today[i + 1] if today else 0
@@ -167,7 +167,8 @@ def _nodes(j: dict[str, Any], out: dict[Key, Any]) -> None:
     recent = [n for n in nodes if n["l"] > now - DAY]
     out[("nodes", "")] = len(nodes)
     out[("nodes_day", "")] = len(recent)
-    out[("nodes_new", "")] = sum(1 for n in nodes if n["f"] > now - DAY)
+    # List full: a node that was dropped counts as new when it is heard again. Then the number is not known.
+    out[("nodes_new", "")] = sum(1 for n in nodes if n["f"] > now - DAY) if len(nodes) < j.get("max", 1 << 30) else None
     out[("nodes_direct", "")] = sum(1 for n in nodes if n.get("ld", 0) > now - DAY)
     for number, name in NODE_TYPES.items():
         out[(f"nodes_{name}", "")] = sum(1 for n in recent if n["t"] == number)

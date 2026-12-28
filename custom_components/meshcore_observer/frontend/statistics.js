@@ -252,7 +252,8 @@ function snrCol(s){return BLUES[Math.max(0,Math.min(5,Math.floor((s+15)/5)))]}
 function who(hash){
   if(isMe(hash))return{one:null,label:T("This node")};
   var c=N?N.nodes.filter(function(n){return n.k.indexOf(hash)===0&&(n.t===2||n.t===3)}):[];
-  return{one:c.length===1?c[0]:null,label:c.length===1?nm(c[0]):c.length?T("{1} ({0} possible)",c.length,hash):hash};
+  var m=Math.max(c.length,fits[hash]||0);      // relays that never told their name count too
+  return{one:c.length===1&&m===1?c[0]:null,label:m>1?T("{1} ({0} possible)",m,hash):c.length?nm(c[0]):hash};
 }
 function hops(p,size){var a=[];for(var i=0;size&&i<p.length;i+=size*2)a.push(p.substr(i,size*2));return a}
 function card(id,title,sub,cls){return'<div class="sx-c '+(cls||"")+'"><h4>'+title+'</h4><div class="sub">'+(sub||"")+'</div><div id="sx-'+id+'"></div></div>'}
@@ -356,23 +357,24 @@ function duty(rows){rows=rows.filter(function(s){return txAir(s)!=null});if(!row
 /* ---------- understanding the mesh ---------- */
 // The same relay turns up under 1, 2 and 3 bytes of its key, depending on the
 // sender. A short ID is merged into the longer one when only one relay fits.
-var canon={};
+var canon={},fits={};      // fits: how many relays a short ID could be
 function buildCanon(){
-  var all={},pool={};canon={};
+  var all={},pool={};canon={};fits={};
   N.relays.forEach(function(r){all[r[0]]=1});N.edges.forEach(function(e){all[e[0]]=all[e[1]]=1});(L&&L.cross||[]).forEach(function(c){if(c[1])all[c[1]]=1});
   Object.keys(all).forEach(function(h){pool[h]=1});
   N.nodes.forEach(function(n){if(n.t===2||n.t===3)pool[n.k.slice(0,6)]=1});if(L&&L.self)pool[L.self]=1;
   pool=Object.keys(pool);
   Object.keys(all).forEach(function(h){
     var c=pool.filter(function(p){return p.length>h.length&&p.indexOf(h)===0}).sort(function(a,b){return b.length-a.length});
+    fits[h]=c.filter(function(p){return!c.some(function(x){return x.length>p.length&&x.indexOf(p)===0})}).length;
     if(c.length&&c.every(function(p){return c[0].indexOf(p)===0}))canon[h]=c[0]});
 }
 function can(h){return canon[h]||h}
 function isMe(h){return!!(L&&L.self&&h.length>=4&&(L.self.indexOf(h)===0||h.indexOf(L.self)===0))}
-// [id, packets, average SNR, best SNR, last heard, airtime ms, {day:[n,sum]}, {sf:packets}]
+// [id, packets, average SNR, best SNR, last heard, airtime ms, {day:[n,sum]}, {sf:packets}, packets with 2 or 3 bytes of its key]
 function relays(){var m={};
-  N.relays.forEach(function(x){var h=can(x[0]),o=m[h]||(m[h]=[h,0,0,-99,0,0,{},{}]);
-    x[1].forEach(function(y){if(!hit(y[0]))return;o[1]+=y[1];o[2]+=y[1]*y[2];o[5]+=y[3]||0;o[7][y[0]]=(o[7][y[0]]||0)+y[1]});
+  N.relays.forEach(function(x){var h=can(x[0]),o=m[h]||(m[h]=[h,0,0,-99,0,0,{},{},0]);
+    x[1].forEach(function(y){if(!hit(y[0]))return;o[1]+=y[1];if(x[0].length>=4)o[8]+=y[1];o[2]+=y[1]*y[2];o[5]+=y[3]||0;o[7][y[0]]=(o[7][y[0]]||0)+y[1]});
     // On one SF: its own best, last and days, if the relay was heard on others as well.
     var v=x;if(F){if(!x[1].some(function(y){return y[0]===F}))return;if(x[1].length>1){v=(x[5]||[]).filter(function(y){return y[0]===F})[0];v=v?[0,0,v[1],v[2],v[3]]:[0,0,x[2],x[3],[]]}}
     o[3]=Math.max(o[3],v[2]);o[4]=Math.max(o[4],v[3]);
@@ -384,11 +386,18 @@ function edges(){var m={};   // [from, to, packets, {sf:packets}]
   return Object.keys(m).map(function(k){return m[k]}).filter(function(o){return o[2]})}
 function domSf(o){return+Object.keys(o).sort(function(a,b){return o[b]-o[a]})[0]||0}
 // Everybody heard without a relay in between: direct adverts, and relays that handed packets to us.
+// One byte of the key, or a single packet, is no proof: relays can share a short ID.
 function direct(){var m={};
   nodes().forEach(function(n){if(n.d)m[n.k]={n:n,snr:n.snr,best:n.best}});
-  relays().forEach(function(r){var o=r[0].length>=4?who(r[0]).one:null;if(!o)return;var x=m[o.k];if(x)x.best=Math.max(x.best,r[3]);else m[o.k]={n:o,snr:r[2],best:r[3]}});
+  relays().forEach(function(r){var o=r[8]?who(r[0]).one:null;if(!o)return;var x=m[o.k];if(x)x.best=Math.max(x.best,r[3]);else if(r[8]>=3)m[o.k]={n:o,snr:r[2],best:r[3]}});
   return Object.keys(m).map(function(k){return m[k]})}
-function farthest(){var a=N&&home?direct().filter(function(x){return x.n.lat!=null}).sort(function(a,b){return km(b.n)-km(a.n)}):[];return a.length?a[0].n:null}
+// Too strong for the distance: the position is wrong. 40 dBm sent, antenna gain of both ends
+// included, is more than anybody here uses; less the loss in free space at 869 MHz.
+function misplaced(x){var d=km(x.n);return d!=null&&d>10&&Math.max(x.n.d&&x.n.rssi||-999,x.best-120)>-51.2-20*Math.log(d)/Math.LN10}
+// The list is full: nodes not heard for hours have made room, so counts are a minimum, and who seems new may only be back.
+function listFull(){return N.nodes.length>=N.max}
+function day24(n){return listFull()&&!N.nodes.some(function(x){return x.l<nowS()-86400})?n+"+":n}
+function farthest(){var a=N&&home?direct().filter(function(x){return x.n.lat!=null&&!misplaced(x)}).sort(function(a,b){return km(b.n)-km(a.n)}):[];return a.length?a[0].n:null}
 function bearing(n){var r=Math.PI/180,d=(n.lon-home.lon)*r,a=home.lat*r,b=n.lat*r;
   return(Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d))/r+360)%360}
 var DIRS=[K("north"),K("north-east"),K("east"),K("south-east"),K("south"),K("south-west"),K("west"),K("north-west")];
@@ -407,7 +416,8 @@ function trend(r){   // average SNR of the latest day (at most yesterday) agains
   var l=d.pop(),o=d.reduce(function(a,k){a[0]+=r[6][k][0];a[1]+=r[6][k][1];return a},[0,0]);
   return{by:r[6][l][1]/r[6][l][0]-o[1]/o[0],vals:d.concat(l).map(function(k){return r[6][k][1]/r[6][k][0]}),n:r[6][l][0]};
 }
-function reps(){var o=[0,0,0,0,0,0];(L.rep||[]).filter(function(x){return hit(x[0])}).forEach(function(x){o[3]+=x[4]*x[1];[1,2,3].forEach(function(i){o[i-1]+=x[i]});o[4]+=x[5];o[5]+=x[6]});
+function back(x){return Math.min(x[5],x[6])}      // older firmware counted some that were not ours
+function reps(){var o=[0,0,0,0,0,0];(L.rep||[]).filter(function(x){return hit(x[0])}).forEach(function(x){o[3]+=x[4]*x[1];[1,2,3].forEach(function(i){o[i-1]+=x[i]});o[4]+=x[5];o[5]+=back(x)});
   return{total:o[0],first:o[1],picked:o[2],wait:o[0]?o[3]/o[0]:0,own:o[4],heard:o[5]}}
 function busyAir(){var h=lastHour();if(!h.length)return null;return(sum(h.map(function(s){return(txAir(s)||0)+rowSum(s[8],2)})))/10/Math.max(300,Math.min(3600,nowS()-h[0][0]))}
 function advRate(n){var f=n.f1||n.f;return n.c>=3&&n.l-f>=21600?(n.c-1)/((n.l-f)/86400):null}
@@ -447,6 +457,8 @@ function notable(){
   (S&&S.slots||[]).forEach(function(x){if(x.state!=="ok")o.push(["warn",T("MQTT server {0} ({1}) is not connected.",String(x.n),x.name),"health"])});
   if(S&&S.batt_mv>2500&&S.batt_mv<3450)o.push(["warn",T("The battery is low: {0} V.",dec(S.batt_mv/1e3,2)),"health"]);
   if(L.tx_fail>5&&L.tx_fail>L.tx*.02)o.push(["warn",T("{0} packet could not be sent by the radio.|{0} packets could not be sent by the radio.",L.tx_fail),"repeater"]);
+  var wp=home?direct().filter(misplaced).map(function(x){return x.n}):[];
+  if(wp.length)o.push(["info",T("{0} node gives a position that cannot be right, it is too strong for that distance: {1}.|{0} nodes give a position that cannot be right, they are too strong for that distance: {1}.",wp.length,names(wp)),"nodes"]);
   rel.filter(function(r){var d=Object.keys(r[6]),p=d.length?sum(d.map(function(k){return r[6][k][0]}))/d.length:0,q=t-r[4];return p>=24&&q>Math.max(10800,8*86400/p)&&q<4*86400}).slice(0,3)
     .forEach(function(r){o.push(["warn",T("{0} has gone quiet. You used to hear it often; the last time was {1}.",who(r[0]).label,ago(r[4])),"network"])});
   rel.map(function(r){return[r,trend(r)]}).filter(function(x){return x[1]&&x[1].n>=15&&Math.abs(x[1].by)>=4}).sort(function(a,b){return a[1].by-b[1].by}).slice(0,2)
@@ -454,7 +466,7 @@ function notable(){
   (F?[F]:many?sfAll().filter(Boolean):[0]).forEach(function(f){var u=usual(f);if(!u||u.usual==null)return;var n=f?"SF"+f:T("The mesh"),r=u.now/Math.max(1,u.usual);
     if(u.now>=30&&r>=1.8)o.push(["info",r<2.3?T("{0} is about twice as busy as usual at this time.",n):T("{0} is about {1} times as busy as usual at this time.",n,dec(r,1)),"traffic"]);
     else if(u.usual>=30&&u.now<u.usual*.5)o.push(["info",T("{1} is much quieter than usual: {0} packet in the last hour instead of about {2}.|{1} is much quieter than usual: {0} packets in the last hour instead of about {2}.",u.now,n,Math.round(u.usual)),"traffic"])});
-  if(old){var w=nodes().filter(function(n){return n.f>L.since+3600&&t-n.f<86400});if(w.length)o.push(["good",T("{0} new node in the last 24 hours: {1}.|{0} new nodes in the last 24 hours: {1}.",w.length,names(w)),"nodes"])}
+  if(old&&!listFull()){var w=nodes().filter(function(n){return n.f>L.since+3600&&t-n.f<86400});if(w.length)o.push(["good",T("{0} new node in the last 24 hours: {1}.|{0} new nodes in the last 24 hours: {1}.",w.length,names(w)),"nodes"])}
   if(all>100&&rel[0][1]>all*.3)o.push(["info",T("{0} of the relayed packets reach you through {1}. Without it you would miss some of them.",pct(rel[0][1],all),who(rel[0][0]).label),"network"]);
   var cr=crossing();if(many&&cr[0]&&cr[1]>=(F?20:1)){var c=carrier(),cp=pct(cr[0],cr[1]);
     o.push(["info",F?T("{0} of the packets on {1} also appear on another spreading factor.",cp,"SF"+F)+(c?" "+T("Probably carried across by: {0}.",crossWho(c)):""):c?T("{0} of the packets appear on more than one spreading factor. Probably carried across by: {1}.",cp,crossWho(c)):T("{0} of the packets appear on more than one spreading factor. Another node carries them across.",cp),"network"])}
@@ -485,7 +497,7 @@ function drawOverview(){
   put("ov-note",o.length?o.map(function(x){var k=MARK[x[0]];return'<button class="sx-note" data-v="'+x[2]+'"><i style="background:'+k[0]+'" role="img" aria-label="'+T(k[2])+'">'+k[1]+"</i><span>"+esc(x[1])+'</span><em aria-hidden="true">›</em></button>'}).join(""):empty(T("Nothing unusual. Everything runs as expected.")));
   var u=usual(F),act=nodes().filter(function(n){return n.l>nowS()-86400}),far=farthest(),d=H.hours.filter(function(x){return x[0]>nowS()-86400}).map(hourRep).filter(Boolean),rp=d.length?sum(d.map(function(x){return x[0]})):null,pk=sum(d.map(function(x){return x[2]}));
   var kinds=[2,1,3,4].map(function(t){var c=act.filter(function(n){return n.t===t}).length;return c?T(DEV[t].q,c):""}).filter(Boolean).join(", ");
-  put("ov-tiles",tile(T("Packets in the last hour"),num(u.now),"",u.usual==null?T("no comparison yet"):T("usually about {0}",Math.round(u.usual)))+tile(T("Nodes heard in 24 hours"),act.length,"",kinds||T("no adverts yet"))
+  put("ov-tiles",tile(T("Packets in the last hour"),num(u.now),"",u.usual==null?T("no comparison yet"):T("usually about {0}",Math.round(u.usual)))+tile(T("Nodes heard in 24 hours"),day24(act.length),"",kinds||T("no adverts yet"))
     +tile(T("Repeated in 24 hours"),num(rp),"",rp==null?T("not counted per SF yet"):F&&splitLate()&&nowS()-L.split<86400?T("Counted since {0}.",when(L.split)):rp?T("at least {0} carried on by others",pk):st.cfg&&st.cfg.radio.repeat===false?T("repeating is switched off"):T("nothing yet"))+tile(T("Farthest direct contact"),far?kmn(km(far)):"—",far?"km":"",far?esc(nm(far))+", "+dirName(bearing(far)):home?T("no positions yet"):T("set this node's position")));
   var by={},t0=Math.floor(nowS()/3600)*3600,ts=[];H.hours.forEach(function(x){by[x[0]]=x});for(var i=23;i>=0;i--)ts.push(t0-i*3600);
   var ser=sfSeries(function(f){return ts.map(function(t){return by[t]?rowSf(by[t][1],f,1):0})});
@@ -664,7 +676,7 @@ function drawRepeater(){
     sub("rph",F&&splitLate()&&L.split>ts[0]?T("Counted since {0}.",when(L.split)):T("Packets you repeated in the last 24 hours"));
     if(F&&!L.split)put("rph",empty(T("not counted per SF yet")));else chart("rph",bars("rph",[{name:T("You were first"),color:"#338ced",vals:a},{name:T("Others were faster"),color:"#e76624",vals:b}],ts.map(function(t,i){return i%4===1?hm(t):""}),ts.map(function(t,i){return hm(t)+" – "+hm(t+3600)+"\n"+T("Repeated: {0}",a[i]+b[i])+"\n"+T("You were first: {0}",a[i])+"\n"+T("Carried on: {0}",p[i])}),{h:180}),[T("Hour"),T("Repeated"),T("First"),T("Carried on")],ts.map(function(t,i){return[when(t),a[i]+b[i],a[i],p[i]]}).reverse())}
   var list=(L.rep||[]).filter(function(x){return hit(x[0])});q("#sx-rsf").closest(".sx-c").style.display=sfAll().length>1?"":"none";
-  put("rsf",list.length?'<div class="sx-scroll"><table>'+thead([T("Spreading factor"),T("Repeated"),T("First"),T("Carried on"),T("Time to pass on"),T("Own sent"),T("Came back")])+list.map(function(x){return"<tr><td>"+sfName(x[0])+"</td><td>"+num(x[1])+"</td><td>"+pct(x[2],x[1])+"</td><td>"+pct(x[3],x[1])+"</td><td>"+(x[1]?dec(x[4]/1e3,1)+" s":"—")+"</td><td>"+num(x[5])+"</td><td>"+pct(x[6],x[5])+"</td></tr>"}).join("")+"</table></div>":empty(T("Nothing sent yet.")));
+  put("rsf",list.length?'<div class="sx-scroll"><table>'+thead([T("Spreading factor"),T("Repeated"),T("First"),T("Carried on"),T("Time to pass on"),T("Own sent"),T("Came back")])+list.map(function(x){return"<tr><td>"+sfName(x[0])+"</td><td>"+num(x[1])+"</td><td>"+pct(x[2],x[1])+"</td><td>"+pct(x[3],x[1])+"</td><td>"+(x[1]?dec(x[4]/1e3,1)+" s":"—")+"</td><td>"+num(x[5])+"</td><td>"+pct(back(x),x[5])+"</td></tr>"}).join("")+"</table></div>":empty(T("Nothing sent yet.")));
 }
 
 /* ---------- airtime ---------- */
@@ -673,6 +685,7 @@ function drawAirtime(){
   var b=busyAir(),d=duty(lastHour()),ta=totArr("tair",16),all=sum(ta),ser=sfSeries(function(f){var x=per(f);return x?x.tair:ta.map(function(){return 0})});
   var ty=ta.map(function(v,i){return[typ(i),v,pct(v,all),typ(i)+": "+T("{0} of {1}",fmtDur(v),fmtDur(all)),ser.map(function(x){return[x.vals[i],x.color]})]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]});
   put("at",tile(T("Channel busy"),b==null?"—":dec(b,0),b==null?"":"%",onSf(K("last hour, sent and readable packets, all SFs"),K("last hour, sent and readable packets on {0}")))+tile(T("Your node sending"),d==null?"—":dec(d,1),d==null?"":"%",d==null&&F?T("not counted per SF yet"):T("of the time, last hour"))+tile(T("Biggest user"),ty.length?ty[0][0]:"—","",ty.length?T("{0} of the received airtime",ty[0][2]):"")+tile(T("Adverts"),all?dec(ta[4]/all*100,ta[4]/all<.1?1:0):"—",all?"%":"",T("of the received airtime")));
+  sub("atype",T("By packet type, as received here")+(L.gain&&L.gain.length?"":". "+T("Estimated: this radio does not report the coding rate of a packet. Those sent with 4/8 take about 40% longer than counted.")));
   chart("atype",ty.length?ranked(ty)+(ser.length>1?legend(ser.map(function(x){return[x.name,x.color]})):""):empty(T("No packets yet.")),[T("Type"),T("Airtime"),T("Share")],ty.map(function(x){return[x[0],fmtDur(x[1]),x[2]]}));
   var rel=relays().filter(function(r){return r[5]}).sort(function(a,b){return b[5]-a[5]}),top=rel.slice(0,10).map(function(r){return[who(r[0]).label,r[5],pct(r[5],all),who(r[0]).label+"\n"+T("{0} on the air",fmtDur(r[5]))+"\n"+pks(r[1]),Object.keys(r[7]).map(function(k){return[r[7][k],SFC[k]]})]});
   chart("arel",top.length?ranked(top):empty(T("No relayed packets yet.")),[T("Relay"),T("Airtime"),T("Share"),T("Packets")],rel.map(function(r){return[who(r[0]).label,fmtDur(r[5]),pct(r[5],all),r[1]]}));
@@ -686,7 +699,7 @@ function drawAirtime(){
 /* ---------- compass and typical week ---------- */
 function drawCompass(){
   if(!N)return;
-  var a=home?direct().filter(function(x){return x.n.lat!=null&&km(x.n)>.05}):[];
+  var a=home?direct().filter(function(x){return x.n.lat!=null&&km(x.n)>.05&&!misplaced(x)}):[];
   if(!a.length){put("comp",empty(home?T("No direct contact with a known position yet. It fills up as nodes announce themselves."):T("Set this node's position on the Radio tab first.")));return}
   var sec=[];a.forEach(function(x){x.d=km(x.n);x.b=bearing(x.n);var i=Math.round(x.b/22.5)%16,s=sec[i]||(sec[i]={d:0,snr:-99,n:0});s.d=Math.max(s.d,x.d);s.snr=Math.max(s.snr,x.best);s.n++});
   var mx=axis(Math.max.apply(null,a.map(function(x){return x.d}))),C=130,R0=104,s='<svg viewBox="0 0 260 260" style="max-width:340px;margin:auto" role="img" aria-label="'+T("Range by direction")+'">';
@@ -723,7 +736,7 @@ function drawLive(){
   var far=farthest();
   var d=duty(lastHour()),nf=S&&S.noise,list=sfAll(),many=list.length>1,dup=rx?tot("dup")/rx*100:0;
   put("hero",tile(T("Packets per minute"),Math.round(ppm),"",many?F?T("{0} received on {1}",num(rx),"SF"+F):T("{0} received on {1} SFs",num(rx),list.length):T("{0} received in total",num(rx)))
-    +tile(T("Nodes heard in 24 hours"),act==null?"—":act,"",all?T("{0} known",num(all.length)):"")
+    +tile(T("Nodes heard in 24 hours"),act==null?"—":day24(act),"",all?T("{0} known",num(all.length)):"")
     +tile(T("Farthest direct contact"),far?kmn(km(far)):"—",far?"km":"",far?esc(nm(far)):home?T("none with a position yet"):T("set this node's position"))
     +tile(T("Your node sending"),d==null?"—":dec(d,2),d==null?"":"%",F?d==null?T("not counted per SF yet"):T("of the last hour, on {0}","SF"+F):many?T("of the last hour, all SFs"):T("of the last hour"))
     +tile(T("Copies"),rx?dec(dup,dup<10?1:0):"—",rx?"%":"",T("of the packets had been heard before"))
@@ -874,7 +887,7 @@ function drawNodes(){
   q("#sx-ncount").textContent=T("{0} of {1} nodes",rows.length,all.length)+(N.nodes.length>=N.max?" "+T("(list full; a new node replaces the one not heard for the longest time)"):"");
   var th=[["n",T("Node")],["t",T("Type")],["l",T("Last heard")],["km",T("Distance")],["h",T("Relays")],["snr",T("Direct signal")],["sm",T("Heard on")],["c",T("Adverts")]];
   put("ntable",rows.length?"<table><tr>"+th.map(function(h){return'<th data-s="'+h[0]+'">'+h[1]+(sortBy===h[0]?(sortDir<0?" ↓":" ↑"):"")+"</th>"}).join("")+"</tr>"+rows.map(function(n){
-    var tag=n.f&&L&&L.since&&n.f-L.since>86400&&t-n.f<86400?'<span class="sx-tag">'+T("new")+'</span>':n.l&&t-n.l>172800&&n.c>2?'<span class="sx-tag">'+T("silent")+'</span>':"";
+    var tag=!listFull()&&n.f&&L&&L.since&&n.f-L.since>86400&&t-n.f<86400?'<span class="sx-tag">'+T("new")+'</span>':n.l&&t-n.l>172800&&n.c>2?'<span class="sx-tag">'+T("silent")+'</span>':"";
     return'<tr data-k="'+n.k+'"><td><div class="sx-nm">'+icon(n.t)+" "+esc(nm(n))+tag+"</div></td><td>"+T(dev(n.t).n)+"</td><td>"+ago(n.l)+"</td><td>"+kms(km(n))+"</td><td>"+(n.h?n.h:T("direct"))+"</td><td>"+(n.d?db(n.snr)+" "+spark(n.sp):"—")+"</td><td>"+sfList(n)+"</td><td>"+num(n.c)+"</td></tr>"}).join("")+"</table>"
     :empty(f?T("No node matches your search."):T("No adverts received yet. Nodes appear when they announce themselves.")));
 }
@@ -1438,12 +1451,16 @@ function poll(){
     if(t>due.history)return part("history"+(q1=since(H,"h"))).then(function(h){if(q1){var at=function(x){return x[0]};h.slots=merge(H.slots,h.slots,at,288);h.hours=merge(H.hours,h.hours,at,168);h.week=merge(H.week,h.week,at,168)}H=h;due.history=t+60000});
     if(!U&&!A.busy&&!HOST)return part("setup").then(function(u){U=u});
     if(t>due.stats)return api("/api/stats",{timeout:6000}).then(function(s){if(s.state==="pending"){due.stats=t+1500;return}S=s;due.stats=t+10000});
-  }).then(function(){draw()}).catch(function(e){due.all=0;if(e.message==="auth"){stop();return}setLive(false,T("no connection, retrying"))})
+  }).then(function(){findHome();draw()}).catch(function(e){due.all=0;if(e.message==="auth"){stop();return}setLive(false,T("no connection, retrying"))})
   .then(function(){busy=false;clearTimeout(timer);if(on)timer=setTimeout(poll,L&&(!N||!H||!S)?300:2000)});
+}
+// Again before every drawing: the settings may arrive after the tab was opened.
+function findHome(){
+  var r=st.cfg&&st.cfg.radio,la=r?+r.lat:0,lo=r?+r.lon:0;home=la||lo?{lat:la,lon:lo}:null;
 }
 function start(){
   if(on)return;
-  var r=st.cfg&&st.cfg.radio,la=r?+r.lat:0,lo=r?+r.lon:0;home=la||lo?{lat:la,lon:lo}:null;
+  findHome();
   on=true;go(view);poll();
 }
 function stop(){on=false;clearTimeout(timer);tip("")}
