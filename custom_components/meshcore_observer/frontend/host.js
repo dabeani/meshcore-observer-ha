@@ -37,7 +37,7 @@ addEventListener("message",function first(e){
   lang=d.lang;document.documentElement.lang=lang;
   // A sandboxed frame has no storage of its own: panel.js remembers the language.
   Object.defineProperty(window,"localStorage",{value:{getItem:function(){return lang},setItem:function(k,v){lang=v;port.postMessage({what:"keep",arg:v})}}});
-  st.cfg={radio:{sf:s.sf||0,extra_sf:(s.extra_sf||[]).join(","),repeat:!!s.repeat,lat:s.lat||d.lat||0,lon:s.lon||d.lon||0}};
+  st.cfg={radio:{sf:s.sf||0,cr:s.cr||0,extra_sf:(s.extra_sf||[]).join(","),repeat:!!s.repeat,lat:s.lat||d.lat||0,lon:s.lon||d.lon||0}};
   var views=["overview","live","map","network","repeater","airtime","traffic","radio","nodes","health"];
   if(s.api>=2)views.push("replay");
   if(d.admin)views.push("smart");

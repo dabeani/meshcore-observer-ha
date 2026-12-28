@@ -832,5 +832,6 @@
  "far off": "nagyon eltér",
  "noticeable": "észrevehető",
  "{0} node gives a position that cannot be right, it is too strong for that distance: {1}.|{0} nodes give a position that cannot be right, they are too strong for that distance: {1}.": "{0} csomópont olyan pozíciót ad meg, amely nem lehet helyes, mert ekkora távolsághoz túl erős: {1}.",
- "Estimated: this radio does not report the coding rate of a packet. Those sent with 4/8 take about 40% longer than counted.": "Becslés: ez a rádió nem jelzi a csomag kódolási arányát. A 4/8-dal küldött csomagok kb. 40%-kal tovább tartanak a számoltnál."
+ "Calculated with this node's own radio settings. Packets sent with another coding rate take longer or shorter.": "A csomópont saját rádióbeállításaival számolva. A más kódolási aránnyal küldött csomagok hosszabb vagy rövidebb ideig tartanak.",
+ "Coding rate here: {0}.": "Kódolási arány itt: {0}."
 }

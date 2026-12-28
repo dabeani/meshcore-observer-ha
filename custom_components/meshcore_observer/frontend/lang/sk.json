@@ -832,5 +832,6 @@
  "far off": "ďaleko mimo",
  "noticeable": "badateľné",
  "{0} node gives a position that cannot be right, it is too strong for that distance: {1}.|{0} nodes give a position that cannot be right, they are too strong for that distance: {1}.": "{0} uzol uvádza polohu, ktorá nemôže byť správna, na takú vzdialenosť je príliš silný: {1}.|{0} uzly uvádzajú polohu, ktorá nemôže byť správna, na takú vzdialenosť sú príliš silné: {1}.|{0} uzlov uvádza polohu, ktorá nemôže byť správna, na takú vzdialenosť sú príliš silné: {1}.",
- "Estimated: this radio does not report the coding rate of a packet. Those sent with 4/8 take about 40% longer than counted.": "Odhad: tento rádiový modul neoznamuje kódový pomer paketu. Pakety odoslané so 4/8 trvajú asi o 40 % dlhšie, než je započítané."
+ "Calculated with this node's own radio settings. Packets sent with another coding rate take longer or shorter.": "Vypočítané podľa vlastných rádiových nastavení tohto uzla. Pakety s iným kódovým pomerom trvajú dlhšie alebo kratšie.",
+ "Coding rate here: {0}.": "Kódový pomer tu: {0}."
 }
