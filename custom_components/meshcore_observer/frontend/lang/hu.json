@@ -833,5 +833,9 @@
  "noticeable": "észrevehető",
  "{0} node gives a position that cannot be right, it is too strong for that distance: {1}.|{0} nodes give a position that cannot be right, they are too strong for that distance: {1}.": "{0} csomópont olyan pozíciót ad meg, amely nem lehet helyes, mert ekkora távolsághoz túl erős: {1}.",
  "Calculated with this node's own radio settings. Packets sent with another coding rate take longer or shorter.": "A csomópont saját rádióbeállításaival számolva. A más kódolási aránnyal küldött csomagok hosszabb vagy rövidebb ideig tartanak.",
- "Coding rate here: {0}.": "Kódolási arány itt: {0}."
+ "Coding rate here: {0}.": "Kódolási arány itt: {0}.",
+ "Sent on a busy channel": "Foglalt csatornán küldve",
+ "no gap within 4 seconds, since the last restart": "4 másodpercig nem volt szabad rés, az utolsó újraindítás óta",
+ "none connected": "nincs csatlakoztatva",
+ "Each packet counts with the coding rate it was sent with, measured from its length on the air. Since the restart: {0}.": "Minden csomag azzal a kódolási aránnyal számít, amellyel küldték, a mért adásidő alapján. Az újraindítás óta: {0}."
 }

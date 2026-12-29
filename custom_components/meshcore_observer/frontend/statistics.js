@@ -680,12 +680,16 @@ function drawRepeater(){
 }
 
 /* ---------- airtime ---------- */
+function crShares(){   // L.cr, since the restart: [sf, packets with 4/5, 4/6, 4/7, 4/8, unclear]
+  var a=(L.cr||[]).filter(function(x){return hit(x[0])}).map(function(x){var v=x.slice(1,5),all=sum(v);
+    return all<20?"":"SF"+x[0]+": "+v.map(function(n,i){return[n,"4/"+(i+5)]}).filter(function(y){return y[0]/all>=.01}).sort(function(p,q){return q[0]-p[0]}).map(function(y){return y[1]+" "+pct(y[0],all)}).join(", ")}).filter(Boolean);
+  return a.length?T("Each packet counts with the coding rate it was sent with, measured from its length on the air. Since the restart: {0}.",a.join("; ")):""}
 function drawAirtime(){
   if(!L||!N)return;
   var b=busyAir(),d=duty(lastHour()),ta=totArr("tair",16),all=sum(ta),ser=sfSeries(function(f){var x=per(f);return x?x.tair:ta.map(function(){return 0})});
   var ty=ta.map(function(v,i){return[typ(i),v,pct(v,all),typ(i)+": "+T("{0} of {1}",fmtDur(v),fmtDur(all)),ser.map(function(x){return[x.vals[i],x.color]})]}).filter(function(x){return x[1]}).sort(function(a,b){return b[1]-a[1]});
   put("at",tile(T("Channel busy"),b==null?"—":dec(b,0),b==null?"":"%",onSf(K("last hour, sent and readable packets, all SFs"),K("last hour, sent and readable packets on {0}")))+tile(T("Your node sending"),d==null?"—":dec(d,1),d==null?"":"%",d==null&&F?T("not counted per SF yet"):T("of the time, last hour"))+tile(T("Biggest user"),ty.length?ty[0][0]:"—","",ty.length?T("{0} of the received airtime",ty[0][2]):"")+tile(T("Adverts"),all?dec(ta[4]/all*100,ta[4]/all<.1?1:0):"—",all?"%":"",T("of the received airtime")));
-  sub("atype",T("By packet type, as received here")+". "+T("Calculated with this node's own radio settings. Packets sent with another coding rate take longer or shorter.")+(st.cfg&&st.cfg.radio.cr?" "+T("Coding rate here: {0}.","4/"+st.cfg.radio.cr):""));
+  sub("atype",T("By packet type, as received here")+". "+(crShares()||T("Calculated with this node's own radio settings. Packets sent with another coding rate take longer or shorter.")+(st.cfg&&st.cfg.radio.cr?" "+T("Coding rate here: {0}.","4/"+st.cfg.radio.cr):"")));
   chart("atype",ty.length?ranked(ty)+(ser.length>1?legend(ser.map(function(x){return[x.name,x.color]})):""):empty(T("No packets yet.")),[T("Type"),T("Airtime"),T("Share")],ty.map(function(x){return[x[0],fmtDur(x[1]),x[2]]}));
   var rel=relays().filter(function(r){return r[5]}).sort(function(a,b){return b[5]-a[5]}),top=rel.slice(0,10).map(function(r){return[who(r[0]).label,r[5],pct(r[5],all),who(r[0]).label+"\n"+T("{0} on the air",fmtDur(r[5]))+"\n"+pks(r[1]),Object.keys(r[7]).map(function(k){return[r[7][k],SFC[k]]})]});
   chart("arel",top.length?ranked(top):empty(T("No relayed packets yet.")),[T("Relay"),T("Airtime"),T("Share"),T("Packets")],rel.map(function(r){return[who(r[0]).label,fmtDur(r[5]),pct(r[5],all),r[1]]}));
@@ -920,9 +924,9 @@ function drawPaths(){
 }
 
 function drawHealth(){
-  if(S&&S.uptime_s!=null)put("ht",tile(T("Uptime"),dur(S.uptime_s),"",T("since the last restart"))+tile(T("Battery"),dec(S.batt_mv/1e3,2),"V")+tile(T("Free memory"),Math.round(S.heap_free/1024),"KB",T("lowest since the restart: {0} KB",Math.round(S.heap_min/1024)))
+  if(S&&S.uptime_s!=null)put("ht",tile(T("Uptime"),dur(S.uptime_s),"",T("since the last restart"))+(S.batt_mv?tile(T("Battery"),dec(S.batt_mv/1e3,2),"V"):tile(T("Battery"),"—","",T("none connected")))+tile(T("Free memory"),Math.round(S.heap_free/1024),"KB",T("lowest since the restart: {0} KB",Math.round(S.heap_min/1024)))
     +tile(T("WiFi signal"),S.wifi_rssi==null?"—":S.wifi_rssi,S.wifi_rssi==null?"":"dBm",S.wifi_rssi==null?esc(S.network_medium||""):S.wifi_rssi>-60?T("strong"):S.wifi_rssi>-75?T("good"):T("weak"))
-    +tile(T("Send queue"),S.tx_queue,"",T("waiting for the radio"))+tile(T("MQTT queue"),S.mqtt_queue,"",T("waiting for the network")));
+    +tile(T("Send queue"),S.tx_queue,"",T("waiting for the radio"))+(L&&L.forced!=null?tile(T("Sent on a busy channel"),num(L.forced),"",T("no gap within 4 seconds, since the last restart")):"")+tile(T("MQTT queue"),S.mqtt_queue,"",T("waiting for the network")));
   var sl=H?H.slots:[],TM=sl.map(function(s){return s[0]});
   [["batt",6,T("Battery"),function(v){return dec(v/1e3,2)+" V"},40],["heap",7,T("Free memory"),function(v){return Math.round(v)+" KB"},8]].forEach(function(c){
     var v=sl.map(function(s){return s[c[1]]||null});
