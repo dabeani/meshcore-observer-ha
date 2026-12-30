@@ -154,7 +154,13 @@ def _history(h: dict[str, Any], out: dict[Key, Any]) -> None:
             row[1] += air
             row[2] += snr * n
     out[("hour_rx", "")] = round(sum(r[0] for r in by_sf.values()) * per_hour)
-    out[("hour_busy", "")] = min(100, tx_air + sum(r[1] for r in by_sf.values()) / 10 / secs)
+    # A failed reception filled the channel too; its length is unknown, so it counts with the
+    # average airtime of the readable packets on its SF.
+    failed = 0.0
+    for t, rows in h.get("fail", []):
+        if t >= slots[0][0]:
+            failed += sum(sum(r[1:]) * by_sf[r[0]][1] / by_sf[r[0]][0] for r in rows if by_sf.get(r[0], [0])[0])
+    out[("hour_busy", "")] = min(100, tx_air + (sum(r[1] for r in by_sf.values()) + failed) / 10 / secs)
     for sf, (n, air, snr) in by_sf.items():
         if sf and n:
             out[("hour_sf_rx", str(sf))] = round(n * per_hour)
