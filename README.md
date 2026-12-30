@@ -46,6 +46,10 @@ Administrators can also set the light and the screen there. It is made for repea
 | ![Live packets](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-live.jpg) | ![Map](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-map.jpg) |
 | ![Network](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-network.jpg) | ![Nodes](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-nodes.jpg) |
 
+The *Device* view shows the battery voltage and every run on battery:
+
+![Device](https://raw.githubusercontent.com/dabeani/meshcore-observer-ha/main/images/ha-device.jpg)
+
 ### Who may open it
 
 At first every user of your Home Assistant can. To choose the users yourself, open *Settings*, *Devices & services*,
