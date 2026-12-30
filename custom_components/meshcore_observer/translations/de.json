@@ -57,12 +57,16 @@
           "neighbours": "Ein Signal-Sensor für jeden direkt gehörten festen Knoten",
           "map": "Gehörte Knoten auf der Karte zeigen",
           "activity": "Sensoren für das letzte Paket (je SF) und den letzten Knoten",
+          "busy_limit": "„Kanal voll“ ab dieser Kanalnutzung (%)",
+          "noise_limit": "„Rauschen hoch“ ab diesem Grundrauschen (dBm)",
           "page_all": "Alle Benutzer dürfen die Seite MeshCore öffnen",
           "page_users": "Benutzer, die die Seite MeshCore öffnen dürfen"
         },
         "data_description": {
           "map": "Bis zu 300 Einträge. Die Karte braucht die Quelle meshcore_observer.",
           "activity": "Normalerweise aus: Sie ändern sich ständig und füllen die Aktivitätsliste von Home Assistant.",
+          "busy_limit": "Kanalnutzung der letzten Stunde: gesendete, empfangene und fehlgeschlagene Pakete. Der Sensor kann eine Automation oder eine Benachrichtigung auslösen.",
+          "noise_limit": "Ein ruhiger Standort zeigt etwa −115 dBm. Wähle einen Wert einige dB über dem, was dieser Repeater normalerweise zeigt.",
           "page_all": "Ausschalten, um die Benutzer selbst auszuwählen. Administratoren können sie immer öffnen.",
           "page_users": "Gilt nur, wenn oben nicht alle Benutzer erlaubt sind. Die Sensoren des Repeaters sind davon nicht betroffen."
         }
@@ -82,6 +86,21 @@
       },
       "battery": {
         "name": "Akkuspannung"
+      },
+      "battery_since": {
+        "name": "Auf Akku seit"
+      },
+      "battery_left": {
+        "name": "Akku-Restzeit (nach dem letzten Lauf)"
+      },
+      "battery_last": {
+        "name": "Letzter Lauf auf Akku"
+      },
+      "watchdog": {
+        "name": "Neustarts durch den Funk-Watchdog"
+      },
+      "rejected": {
+        "name": "Empfangene, aber unbrauchbare Pakete"
       },
       "cpu_temp": {
         "name": "Chiptemperatur"
@@ -515,6 +534,15 @@
       },
       "radio_error": {
         "name": "Funkfehler seit Neustart"
+      },
+      "on_battery": {
+        "name": "Läuft auf Akku"
+      },
+      "channel_full": {
+        "name": "Kanal voll"
+      },
+      "noise_high": {
+        "name": "Rauschen hoch"
       },
       "mqtt": {
         "name": "MQTT-Server {which}"

@@ -9,6 +9,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import BUSY_LIMIT, CONF_BUSY_LIMIT, CONF_NOISE_LIMIT, NOISE_LIMIT
 from .coordinator import NodeCoordinator, NodeEntry
 from .entity import NodeEntity
 from .model import ERRORS
@@ -18,13 +19,20 @@ PARALLEL_UPDATES = 0
 
 async def async_setup_entry(hass: HomeAssistant, entry: NodeEntry, add: AddConfigEntryEntitiesCallback) -> None:
     coordinator, known = entry.runtime_data, set()
-    add([Flag(coordinator, "repeat"), Flag(coordinator, "cad"), Errors(coordinator)])
+    add([Flag(coordinator, "repeat"), Flag(coordinator, "cad"), Errors(coordinator),
+         Limit(coordinator, "channel_full", "hour_busy", entry.options.get(CONF_BUSY_LIMIT, BUSY_LIMIT)),
+         Limit(coordinator, "noise_high", "noise", entry.options.get(CONF_NOISE_LIMIT, NOISE_LIMIT))])
+    battery = False
 
     @callback
     def add_new() -> None:
         fresh = [s for s in _slots(coordinator) if s not in known]
         known.update(fresh)
         add([Broker(coordinator, n) for n in fresh])
+        nonlocal battery
+        if not battery and ("on_battery", "") in coordinator.data:     # a node with a battery and firmware that notes its runs
+            battery = True
+            add([OnBattery(coordinator)])
 
     add_new()
     entry.async_on_unload(coordinator.async_add_listener(add_new))
@@ -40,6 +48,44 @@ class Flag(NodeEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return bool(self.coordinator.state.get(self.translation_key))
+
+
+class Limit(NodeEntity, BinarySensorEntity):
+    """On while a value is at or above the limit from the settings. For automations and notifications."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator: NodeCoordinator, what: str, value: str, limit: float) -> None:
+        super().__init__(coordinator, what)
+        self._value, self._limit = (value, ""), limit
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.get(self._value) is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        value = self.coordinator.data.get(self._value)
+        return None if value is None else value >= self._limit
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"limit": self._limit, "value": self.coordinator.data.get(self._value)}
+
+
+class OnBattery(NodeEntity, BinarySensorEntity):
+    """On while the node runs without its charger."""
+
+    def __init__(self, coordinator: NodeCoordinator) -> None:
+        super().__init__(coordinator, "on_battery")
+
+    @property
+    def available(self) -> bool:
+        return super().available and ("on_battery", "") in self.coordinator.data
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.coordinator.data.get(("on_battery", ""))
 
 
 class Errors(NodeEntity, BinarySensorEntity):

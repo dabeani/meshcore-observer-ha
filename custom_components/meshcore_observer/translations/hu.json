@@ -57,12 +57,16 @@
           "neighbours": "Jelszenzor minden közvetlenül hallott fix csomóponthoz",
           "map": "Hallott csomópontok a térképen",
           "activity": "Érzékelők az utolsó csomaghoz (SF-enként) és az utolsó csomóponthoz",
+          "busy_limit": "„Csatorna megtelt” ettől a csatornahasználattól (%)",
+          "noise_limit": "„Magas zaj” ettől a zajszinttől (dBm)",
           "page_all": "Minden felhasználó megnyithatja a MeshCore oldalt",
           "page_users": "Felhasználók, akik megnyithatják a MeshCore oldalt"
         },
         "data_description": {
           "map": "Legfeljebb 300 bejegyzés. A térképkártyához a meshcore_observer forrás kell.",
           "activity": "Alapból ki: folyton változnak, és megtöltik a Home Assistant tevékenységlistáját.",
+          "busy_limit": "Az elmúlt óra csatornahasználata: küldött, vett és sikertelen csomagok. Az érzékelő automatizálást vagy értesítést indíthat.",
+          "noise_limit": "Csendes helyen ez körülbelül −115 dBm. Válasszon néhány dB-lel magasabb értéket annál, amit ez az ismétlő általában mutat.",
           "page_all": "Kapcsold ki, ha magad szeretnéd kiválasztani a felhasználókat. Az adminisztrátorok mindig megnyithatják.",
           "page_users": "Csak akkor érvényes, ha fent nincs minden felhasználó engedélyezve. Az átjátszó érzékelőire nincs hatással."
         }
@@ -82,6 +86,21 @@
       },
       "battery": {
         "name": "Akkumulátor feszültsége"
+      },
+      "battery_since": {
+        "name": "Akkumulátorról üzemel ekkortól"
+      },
+      "battery_left": {
+        "name": "Hátralévő akkumulátoridő (az előző futás alapján)"
+      },
+      "battery_last": {
+        "name": "Legutóbbi akkumulátoros futás"
+      },
+      "watchdog": {
+        "name": "Rádió-watchdog újraindításai"
+      },
+      "rejected": {
+        "name": "Vett, de használhatatlan csomagok"
       },
       "cpu_temp": {
         "name": "Chip hőmérséklete"
@@ -515,6 +534,15 @@
       },
       "radio_error": {
         "name": "Rádióhiba az újraindulás óta"
+      },
+      "on_battery": {
+        "name": "Akkumulátorról üzemel"
+      },
+      "channel_full": {
+        "name": "Csatorna megtelt"
+      },
+      "noise_high": {
+        "name": "Magas zaj"
       },
       "mqtt": {
         "name": "{which}. MQTT-szerver"

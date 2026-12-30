@@ -46,6 +46,11 @@ SENSORS: dict[str, Kind] = {
     "started": Kind(None, dev=Dev.TIMESTAMP, diag=True),
     "reset": Kind(None, diag=True),
     "battery": Kind(unit=UnitOfElectricPotential.VOLT, dev=Dev.VOLTAGE, digits=2),
+    "battery_since": Kind(None, dev=Dev.TIMESTAMP),
+    "battery_left": Kind(unit=UnitOfTime.HOURS, dev=Dev.DURATION, digits=1),
+    "battery_last": Kind(unit=UnitOfTime.HOURS, dev=Dev.DURATION, digits=1),
+    "watchdog": Kind(TOTAL, diag=True),
+    "rejected": Kind(TOTAL, diag=True),
     "cpu_temp": Kind(unit=UnitOfTemperature.CELSIUS, dev=Dev.TEMPERATURE, digits=0, diag=True),
     "wifi_rssi": Kind(unit=SIGNAL_STRENGTH_DECIBELS_MILLIWATT, dev=Dev.SIGNAL_STRENGTH, diag=True),
     "ip": Kind(None, diag=True),
@@ -148,7 +153,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NodeEntry, add: AddConfi
     @callback
     def add_new() -> None:
         """Also later on: a new SF, a newly heard neighbour, a sensor that was plugged in."""
-        fresh = [k for k in coordinator.data if k not in known and k[0] not in left_out]
+        fresh = [k for k in coordinator.data if k not in known and k[0] not in left_out and k[0] in SENSORS]
         known.update(fresh)
         add([Neighbour(coordinator, k) if k[0] == "neighbour_snr" else NodeSensor(coordinator, k) for k in fresh])
 

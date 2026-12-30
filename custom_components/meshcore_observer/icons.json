@@ -267,6 +267,21 @@
       },
       "neighbour_snr": {
         "default": "mdi:signal"
+      },
+      "battery_since": {
+        "default": "mdi:battery-clock"
+      },
+      "battery_left": {
+        "default": "mdi:battery-clock-outline"
+      },
+      "battery_last": {
+        "default": "mdi:battery-arrow-down"
+      },
+      "watchdog": {
+        "default": "mdi:restart-alert"
+      },
+      "rejected": {
+        "default": "mdi:package-variant-remove"
       }
     },
     "select": {
@@ -291,6 +306,18 @@
       },
       "cad": {
         "default": "mdi:ear-hearing"
+      },
+      "on_battery": {
+        "default": "mdi:battery",
+        "state": {
+          "off": "mdi:power-plug"
+        }
+      },
+      "channel_full": {
+        "default": "mdi:timer-sand-full"
+      },
+      "noise_high": {
+        "default": "mdi:waveform"
       }
     }
   }

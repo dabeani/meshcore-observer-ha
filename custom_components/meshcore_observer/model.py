@@ -73,6 +73,9 @@ def external(lpp: str) -> dict[Key, float]:
 def _state(st: dict[str, Any], out: dict[Key, Any]) -> None:
     for name in ("reset", "tx_power", "direct_dups", "flood_dups", "neighbours", "cpu_temp", "freq", "bw", "cr"):
         out[(name, "")] = st.get(name)
+    for name in ("watchdog", "rejected"):              # newer firmware only
+        if name in st:
+            out[(name, "")] = st[name]
     out[("sf", "")] = ", ".join(str(x) for x in [st["sf"], *st.get("extra_sf", [])])
     for sf, scans, busy, cut, raised in st.get("checks", []):
         out[("cad_scans", str(sf))] = scans
@@ -139,6 +142,8 @@ def _live(v: dict[str, Any], out: dict[Key, Any]) -> None:
 
 def _history(h: dict[str, Any], out: dict[Key, Any]) -> None:
     """The last hour, from the 5-minute values."""
+    if "batt_runs" in h:
+        out.update(battery(h["batt_runs"]))
     slots = [s for s in h["slots"] if s[0] > h["now"] - 3600]
     if not slots:
         return
@@ -166,6 +171,23 @@ def _history(h: dict[str, Any], out: dict[Key, Any]) -> None:
             out[("hour_sf_rx", str(sf))] = round(n * per_hour)
             out[("hour_sf_air", str(sf))] = air / 10 / secs
             out[("hour_sf_snr", str(sf))] = snr / n
+
+
+def battery(runs: list[list[int]]) -> dict[Key, Any]:
+    """Runs on battery: [start, end, mV at the start, lowest mV, 0 still running / 1 charger came back / 2 went off].
+    Time left comes from the latest run that lasted until the node went off and began at a
+    similar voltage; the voltage alone says little about it."""
+    current = runs[-1] if runs and runs[-1][4] == 0 else None
+    ended = [r for r in runs if r[4] != 0]
+    out: dict[Key, Any] = {("on_battery", ""): current is not None,
+                           ("battery_since", ""): _time(current[0]) if current else None,
+                           ("battery_left", ""): None,
+                           ("battery_last", ""): (ended[-1][1] - ended[-1][0]) / 3600 if ended else None}
+    if current:
+        like = [r for r in runs if r[4] == 2 and abs(r[2] - current[2]) <= 120]
+        if like:
+            out[("battery_left", "")] = max(0, (like[-1][1] - like[-1][0]) - (current[1] - current[0])) / 3600
+    return out
 
 
 def _nodes(j: dict[str, Any], out: dict[Key, Any]) -> None:

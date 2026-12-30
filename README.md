@@ -68,7 +68,12 @@ internet the page shows a radar instead.
 ## What else you get
 
 - **Device:** battery, chip temperature, WiFi signal, memory, last restart and its reason, MQTT connections
-- **Radio:** noise floor, signal, settings, results of the channel check
+- **Battery runs:** whether the repeater runs on battery, since when, how long the last run lasted, and
+  how much time is left by the last run that went on until the battery was empty
+- **Radio:** noise floor, signal, settings, results of the channel check, restarts by the radio watchdog,
+  packets that were received but unusable
+- **Warnings for automations:** *Channel full* and *Noise high* switch on when the channel use of the
+  last hour or the noise floor reaches a limit. Set the limits under *Configure* (50 % and −100 dBm at first)
 - **Traffic:** packets, airtime and signal per hour, since the restart and in total, for each spreading
   factor and each packet type
 - **Repeating:** what was repeated today, what was not and why, and whether others carried it on

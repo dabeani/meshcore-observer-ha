@@ -57,12 +57,16 @@
           "neighbours": "A signal sensor for every fixed node heard directly",
           "map": "Show heard nodes on the map",
           "activity": "Sensors for the latest packet (per SF) and the latest node",
+          "busy_limit": "“Channel full” from this channel use (%)",
+          "noise_limit": "“Noise high” from this noise floor (dBm)",
           "page_all": "All users may open the MeshCore page",
           "page_users": "Users who may open the MeshCore page"
         },
         "data_description": {
           "map": "Up to 300 entries. The map card needs the source meshcore_observer.",
           "activity": "Off by default: they change all the time and fill the activity list of Home Assistant.",
+          "busy_limit": "Channel use of the last hour: sent, received and failed packets. The sensor can start an automation or a notification.",
+          "noise_limit": "A quiet place shows about −115 dBm. Choose a value some dB above what this repeater normally shows.",
           "page_all": "Turn this off to choose the users yourself. Administrators can always open it.",
           "page_users": "Only applies when not all users are allowed above. The sensors of the repeater are not affected."
         }
@@ -82,6 +86,21 @@
       },
       "battery": {
         "name": "Battery voltage"
+      },
+      "battery_since": {
+        "name": "On battery since"
+      },
+      "battery_left": {
+        "name": "Battery time left (by the last run)"
+      },
+      "battery_last": {
+        "name": "Last run on battery"
+      },
+      "watchdog": {
+        "name": "Radio watchdog restarts"
+      },
+      "rejected": {
+        "name": "Received but unusable packets"
       },
       "cpu_temp": {
         "name": "Chip temperature"
@@ -515,6 +534,15 @@
       },
       "radio_error": {
         "name": "Radio error since the restart"
+      },
+      "on_battery": {
+        "name": "Running on battery"
+      },
+      "channel_full": {
+        "name": "Channel full"
+      },
+      "noise_high": {
+        "name": "Noise high"
       },
       "mqtt": {
         "name": "MQTT server {which}"

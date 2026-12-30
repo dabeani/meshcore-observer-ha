@@ -14,7 +14,7 @@ from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, Sel
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import ApiError, KeyRejected, NodeApi, clean_host
-from .const import CONF_ACTIVITY, CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, CONF_PAGE_ALL, CONF_PAGE_USERS, DOMAIN
+from .const import BUSY_LIMIT, CONF_BUSY_LIMIT, CONF_NOISE_LIMIT, NOISE_LIMIT, CONF_ACTIVITY, CONF_KEY, CONF_MAP, CONF_NEIGHBOURS, CONF_PAGE_ALL, CONF_PAGE_USERS, DOMAIN
 
 
 class NodeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -117,6 +117,8 @@ class NodeOptionsFlow(OptionsFlowWithReload):
             vol.Required(CONF_NEIGHBOURS, default=old.get(CONF_NEIGHBOURS, True)): bool,
             vol.Required(CONF_MAP, default=old.get(CONF_MAP, False)): bool,
             vol.Required(CONF_ACTIVITY, default=old.get(CONF_ACTIVITY, False)): bool,
+            vol.Required(CONF_BUSY_LIMIT, default=old.get(CONF_BUSY_LIMIT, BUSY_LIMIT)): vol.All(vol.Coerce(int), vol.Range(1, 100)),
+            vol.Required(CONF_NOISE_LIMIT, default=old.get(CONF_NOISE_LIMIT, NOISE_LIMIT)): vol.All(vol.Coerce(int), vol.Range(-130, -50)),
             vol.Required(CONF_PAGE_ALL, default=old.get(CONF_PAGE_ALL, True)): bool,
         }
         if users:
