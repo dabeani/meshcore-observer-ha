@@ -509,6 +509,8 @@
  "good": "dobrý",
  "weak": "slabý",
  "Send queue": "Rad na odoslanie",
+ "Radio chip": "Rádiový čip",
+ "{0} to {1} °C since the last restart": "{0} až {1} °C od posledného reštartu",
  "waiting for the radio": "čaká na rádio",
  "MQTT queue": "Rad MQTT",
  "waiting for the network": "čaká na sieť",

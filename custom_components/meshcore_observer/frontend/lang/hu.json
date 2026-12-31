@@ -509,6 +509,8 @@
  "good": "jó",
  "weak": "gyenge",
  "Send queue": "Adási sor",
+ "Radio chip": "Rádiócsip",
+ "{0} to {1} °C since the last restart": "{0} és {1} °C között az utolsó újraindítás óta",
  "waiting for the radio": "a rádióra vár",
  "MQTT queue": "MQTT-sor",
  "waiting for the network": "a hálózatra vár",

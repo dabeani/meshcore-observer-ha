@@ -105,6 +105,12 @@
       "cpu_temp": {
         "name": "Teplota čipu"
       },
+      "radio_temp": {
+        "name": "Teplota rádiového čipu"
+      },
+      "gain_reduced": {
+        "name": "Prijímač stlmený silnými signálmi"
+      },
       "wifi_rssi": {
         "name": "Signál WiFi"
       },

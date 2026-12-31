@@ -105,6 +105,12 @@
       "cpu_temp": {
         "name": "Chiptemperatur"
       },
+      "radio_temp": {
+        "name": "Temperatur des Funkchips"
+      },
+      "gain_reduced": {
+        "name": "Empfänger durch starke Signale heruntergeregelt"
+      },
       "wifi_rssi": {
         "name": "WLAN-Signal"
       },

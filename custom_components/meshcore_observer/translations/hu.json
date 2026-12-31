@@ -105,6 +105,12 @@
       "cpu_temp": {
         "name": "Chip hőmérséklete"
       },
+      "radio_temp": {
+        "name": "A rádiócsip hőmérséklete"
+      },
+      "gain_reduced": {
+        "name": "Erős jelek miatt visszaszabályozott vevő"
+      },
       "wifi_rssi": {
         "name": "WiFi-jel"
       },

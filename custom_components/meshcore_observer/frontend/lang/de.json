@@ -509,6 +509,8 @@
  "good": "gut",
  "weak": "schwach",
  "Send queue": "Sendewarteschlange",
+ "Radio chip": "Funkchip",
+ "{0} to {1} °C since the last restart": "{0} bis {1} °C seit dem letzten Neustart",
  "waiting for the radio": "warten auf das Funkmodul",
  "MQTT queue": "MQTT-Warteschlange",
  "waiting for the network": "warten auf das Netzwerk",

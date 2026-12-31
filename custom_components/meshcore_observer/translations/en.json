@@ -105,6 +105,12 @@
       "cpu_temp": {
         "name": "Chip temperature"
       },
+      "radio_temp": {
+        "name": "Radio chip temperature"
+      },
+      "gain_reduced": {
+        "name": "Receiver turned down by strong signals"
+      },
       "wifi_rssi": {
         "name": "WiFi signal"
       },

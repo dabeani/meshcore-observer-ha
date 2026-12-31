@@ -1016,7 +1016,8 @@ function drawHealth(){
   drawBackup();
   if(S&&S.uptime_s!=null)put("ht",tile(T("Uptime"),dur(S.uptime_s),"",T("since the last restart"))+(S.batt_mv?tile(T("Battery"),dec(S.batt_mv/1e3,2),"V",H&&H.batt_runs?battOpen()?T("on battery for {0}",dur(battOpen()[1]-battOpen()[0])):T("not running on battery"):""):tile(T("Battery"),"—","",T("none connected")))+tile(T("Free memory"),Math.round(S.heap_free/1024),"KB",T("lowest since the restart: {0} KB",Math.round(S.heap_min/1024)))
     +tile(T("WiFi signal"),S.wifi_rssi==null?"—":S.wifi_rssi,S.wifi_rssi==null?"":"dBm",S.wifi_rssi==null?esc(S.network_medium||""):S.wifi_rssi>-60?T("strong"):S.wifi_rssi>-75?T("good"):T("weak"))
-    +tile(T("Send queue"),S.tx_queue,"",T("waiting for the radio"))+(L&&L.forced!=null?tile(T("Sent on a busy channel"),num(L.forced),"",T("no gap within 4 seconds, since the last restart")):"")+tile(T("MQTT queue"),S.mqtt_queue,"",T("waiting for the network")));
+    +tile(T("Send queue"),S.tx_queue,"",T("waiting for the radio"))+(L&&L.forced!=null?tile(T("Sent on a busy channel"),num(L.forced),"",T("no gap within 4 seconds, since the last restart")):"")+tile(T("MQTT queue"),S.mqtt_queue,"",T("waiting for the network"))
+    +(L&&L.chip_temp?tile(T("Radio chip"),dec(L.chip_temp[0],1),"°C",T("{0} to {1} °C since the last restart",dec(L.chip_temp[1],1),dec(L.chip_temp[2],1))):""));
   var sl=H?H.slots:[],TM=sl.map(function(s){return s[0]});
   [["batt",6,T("Battery"),function(v){return dec(v/1e3,2)+" V"},40],["heap",7,T("Free memory"),function(v){return Math.round(v)+" KB"},8]].forEach(function(c){
     var v=sl.map(function(s){return s[c[1]]||null});

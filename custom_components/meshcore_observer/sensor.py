@@ -52,6 +52,8 @@ SENSORS: dict[str, Kind] = {
     "watchdog": Kind(TOTAL, diag=True),
     "rejected": Kind(TOTAL, diag=True),
     "cpu_temp": Kind(unit=UnitOfTemperature.CELSIUS, dev=Dev.TEMPERATURE, digits=0, diag=True),
+    "radio_temp": Kind(unit=UnitOfTemperature.CELSIUS, dev=Dev.TEMPERATURE, digits=1, diag=True),
+    "gain_reduced": Kind(unit=PERCENTAGE, digits=2, diag=True),
     "wifi_rssi": Kind(unit=SIGNAL_STRENGTH_DECIBELS_MILLIWATT, dev=Dev.SIGNAL_STRENGTH, diag=True),
     "ip": Kind(None, diag=True),
     "heap_free": Kind(unit=UnitOfInformation.BYTES, dev=Dev.DATA_SIZE, digits=0, diag=True),

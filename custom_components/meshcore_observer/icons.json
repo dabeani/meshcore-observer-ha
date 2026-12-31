@@ -282,6 +282,12 @@
       },
       "rejected": {
         "default": "mdi:package-variant-remove"
+      },
+      "radio_temp": {
+        "default": "mdi:thermometer"
+      },
+      "gain_reduced": {
+        "default": "mdi:volume-minus"
       }
     },
     "select": {

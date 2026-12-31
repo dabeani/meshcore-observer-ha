@@ -73,7 +73,7 @@ def external(lpp: str) -> dict[Key, float]:
 def _state(st: dict[str, Any], out: dict[Key, Any]) -> None:
     for name in ("reset", "tx_power", "direct_dups", "flood_dups", "neighbours", "cpu_temp", "freq", "bw", "cr"):
         out[(name, "")] = st.get(name)
-    for name in ("watchdog", "rejected"):              # newer firmware only
+    for name in ("watchdog", "rejected", "radio_temp", "gain_reduced"):   # newer firmware only; the last two: LR2021 only
         if name in st:
             out[(name, "")] = st[name]
     out[("sf", "")] = ", ".join(str(x) for x in [st["sf"], *st.get("extra_sf", [])])

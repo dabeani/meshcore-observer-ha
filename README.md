@@ -75,7 +75,8 @@ internet the page shows a radar instead.
 - **Battery runs:** whether the repeater runs on battery, since when, how long the last run lasted, and
   how much time is left by the last run that went on until the battery was empty
 - **Radio:** noise floor, signal, settings, results of the channel check, restarts by the radio watchdog,
-  packets that were received but unusable
+  packets that were received but unusable; on an LR2021 also the radio chip's temperature and how often
+  strong signals made the receiver turn itself down
 - **Warnings for automations:** *Channel full* and *Noise high* switch on when the channel use of the
   last hour or the noise floor reaches a limit. Set the limits under *Configure* (50 % and −100 dBm at first)
 - **Traffic:** packets, airtime and signal per hour, since the restart and in total, for each spreading
