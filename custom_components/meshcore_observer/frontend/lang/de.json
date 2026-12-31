@@ -1,4 +1,12 @@
 {
+ "no free packet buffer": "kein freier Paketpuffer",
+ "newer packet format": "neueres Paketformat",
+ "reserved path format": "reserviertes Pfadformat",
+ "path longer than the packet": "Pfad länger als das Paket",
+ "content too long": "Inhalt zu lang",
+ "Since the last restart, every packet that arrived without an error was one this firmware could read.": "Seit dem letzten Neustart war jedes fehlerfrei angekommene Paket eines, das diese Firmware lesen konnte.",
+ "Also not in the chart: {0} packet arrived without an error since the last restart, but could not be used.|Also not in the chart: {0} packets arrived without an error since the last restart, but could not be used.": "Ebenfalls nicht im Diagramm: {0} Paket kam seit dem letzten Neustart fehlerfrei an, war aber nicht verwendbar.|Ebenfalls nicht im Diagramm: {0} Pakete kamen seit dem letzten Neustart fehlerfrei an, waren aber nicht verwendbar.",
+ "Apart from a missing buffer, such a packet comes from another LoRa network on the same settings, from a newer firmware, or it was damaged and its checksum fitted by chance.": "Außer bei fehlendem Puffer stammt so ein Paket aus einem anderen LoRa-Netz mit denselben Einstellungen, von einer neueren Firmware, oder es war beschädigt und seine Prüfsumme passte zufällig.",
  "Backup of the statistics": "Sicherung der Statistik",
  "Everything this node has collected, as one file": "Alles, was dieser Knoten gesammelt hat, als eine Datei",
  "A firmware update keeps the statistics by itself. Save the file before you erase the node completely or move to another board of the same kind.": "Ein Firmware-Update behält die Statistik von selbst. Speichere die Datei, bevor du den Knoten vollständig löschst oder auf ein anderes Board der gleichen Art umziehst.",

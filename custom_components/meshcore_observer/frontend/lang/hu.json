@@ -1,4 +1,12 @@
 {
+ "no free packet buffer": "nincs szabad csomagpuffer",
+ "newer packet format": "újabb csomagformátum",
+ "reserved path format": "fenntartott útvonalformátum",
+ "path longer than the packet": "az útvonal hosszabb a csomagnál",
+ "content too long": "túl hosszú tartalom",
+ "Since the last restart, every packet that arrived without an error was one this firmware could read.": "Az utolsó újraindítás óta minden hibátlanul megérkezett csomagot el tudott olvasni ez a firmware.",
+ "Also not in the chart: {0} packet arrived without an error since the last restart, but could not be used.|Also not in the chart: {0} packets arrived without an error since the last restart, but could not be used.": "Szintén nincs a diagramon: az utolsó újraindítás óta {0} csomag hibátlanul megérkezett, de nem volt használható.",
+ "Apart from a missing buffer, such a packet comes from another LoRa network on the same settings, from a newer firmware, or it was damaged and its checksum fitted by chance.": "A hiányzó puffer esetét kivéve az ilyen csomag egy másik, azonos beállítású LoRa-hálózatból vagy újabb firmware-ből származik, vagy sérült volt, és az ellenőrző összege véletlenül egyezett.",
  "Backup of the statistics": "A statisztika biztonsági mentése",
  "Everything this node has collected, as one file": "Minden, amit ez a csomópont gyűjtött, egyetlen fájlban",
  "A firmware update keeps the statistics by itself. Save the file before you erase the node completely or move to another board of the same kind.": "A firmware frissítése magától megőrzi a statisztikát. Mentse el a fájlt, mielőtt teljesen törli a csomópontot, vagy másik, azonos fajtájú lapra költözik.",

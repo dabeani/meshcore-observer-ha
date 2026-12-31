@@ -871,7 +871,7 @@ function drawFail(){
       +'<p class="sx-expl"><b>'+T("{0} of the receptions failed since {1}.",pct(all,all+ok),when(a[0][0]))+"</b> "
       +[T("Too weak: the signal was below what this spreading factor needs."),T("Disturbed: strong enough, but damaged, for example because two nodes sent at the same time."),T("Broken off: the radio chip stopped after the start of the packet."),
         T("Rejected: the radio chip reported no damage, but the software could not be sure of it and dropped the packet.")].filter(function(_,j){return sum(g.map(function(o){return o.c[j]}))}).join(" ")
-      +" "+T("Often another copy of the same packet arrives undamaged.")+"</p>"+unreadNote(),
+      +" "+T("Often another copy of the same packet arrives undamaged.")+"</p>"+unreadNote()+rejectNote(),
       [T("From"),T("Received"),T("Share")].concat(ser.map(function(s){return s.name})),g.map(function(o,k){return o.on?[when(o.t),o.ok,share(o)].concat(ser.map(function(s){return s.vals[k]})):null}).filter(Boolean).reverse())}
   if(wk.length>1){
     var by={},TM=wk.map(function(x){return x[0]}),many=sfAll().length>1;H.hours.forEach(function(x){by[x[0]]=x[1]});
@@ -884,6 +884,14 @@ function unreadNote(){
   var n=sum(u.map(function(x){return x[1]}));
   return'<p class="sx-expl"><b>'+T("Not in the chart: at least {0} packet start could not be read since {1}.|Not in the chart: at least {0} packet starts could not be read since {1}.",n,when(u[0][0]))+"</b> "
     +T("The radio noticed that something began, but not what: a packet that was too weak or disturbed, one of another LoRa network, or noise. It does not know the spreading factor either, so this number is the same for every SF.")+"</p>"}
+// L.rejected: packets the radio delivered without an error, but which are no packet this firmware can read; by reason, since the restart.
+function rejectNote(){
+  var r=L&&L.rejected;if(!r)return"";
+  var n=sum(r),why=[T("no free packet buffer"),T("newer packet format"),T("reserved path format"),T("path longer than the packet"),T("content too long")];
+  if(!n)return'<p class="sx-expl">'+T("Since the last restart, every packet that arrived without an error was one this firmware could read.")+"</p>";
+  return'<p class="sx-expl"><b>'+T("Also not in the chart: {0} packet arrived without an error since the last restart, but could not be used.|Also not in the chart: {0} packets arrived without an error since the last restart, but could not be used.",n)+"</b> "
+    +r.map(function(x,i){return x?why[i]+": "+num(x):""}).filter(Boolean).join(", ")+". "
+    +T("Apart from a missing buffer, such a packet comes from another LoRa network on the same settings, from a newer firmware, or it was damaged and its checksum fitted by chance.")+"</p>"}
 function drawGain(){
   var g=((L&&L.gain)||[]).filter(function(x){return hit(x[0])});show("gain",g.length);if(!g.length)return;
   var one=[];for(var i=1;i<14;i++)one.push(i);
@@ -1308,7 +1316,14 @@ function drawImprove(){
           +(x.go?'<button class="sx-btn" data-v="'+x.go+'">'+x.label+"</button>":"")+(x.tab?'<button class="sx-btn" data-tab="'+x.tab+'">'+x.label+"</button>":"")+"</div></div>":"")}).join("")
       +(g.length?'<details class="sx-ok"><summary>'+T("{0} check fine|{0} checks fine",g.length)+"</summary>"+g.map(function(x){return"<p>✓ "+esc(x[1])+"</p>"}).join("")+"</details>":"")+"</div>"}).join(""));
 }
+var noRead=false;   // the node has no queue for read-only commands (older firmware)
 function cli(cmd){
+  // Reading commands wait in their own queue on the node, so several open pages do not block each other.
+  if(!HOST&&!noRead&&/^(get |stats-)/.test(cmd)&&cmd.length<64){
+    var rid=mkReqId(),k=0;
+    var ask=function(){return api("/api/read?reqid="+rid,{timeout:5000}).then(function(r){if(r.state==="done"){if(/^\s*err/i.test(r.reply||""))throw new Error(r.reply);return{ok:true,reply:r.reply}}if(k++>25)throw new Error(T("no answer from the node"));return new Promise(function(f){setTimeout(f,150)}).then(ask)})};
+    return post("/api/read",{reqid:rid,cmd:cmd}).then(ask,function(e){if(e&&(e.status===404||e.status===405)){noRead=true;return cli(cmd)}if(e&&e.status===409)return new Promise(function(f){setTimeout(f,200+Math.random()*300)}).then(function(){return cli(cmd)});throw e});
+  }
   var id=mkReqId(),n=0;
   function wait(){return api("/api/cli/result?reqid="+id+"&from=0",{timeout:5000}).then(function(r){var x=r.reqid===id&&(r.results||[])[0];if(x){if(x.ok===false||/^\s*err/i.test(x.reply||""))throw new Error(x.reply||T("the node refused it"));return x}if(n++>15)throw new Error(T("no answer from the node"));return new Promise(function(f){setTimeout(f,400)}).then(wait)})}
   // 409 with another request's id: someone else's command is running or its result is not fetched yet.

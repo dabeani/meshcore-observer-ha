@@ -1,4 +1,12 @@
 {
+ "no free packet buffer": "žiadna voľná pamäť pre paket",
+ "newer packet format": "novší formát paketu",
+ "reserved path format": "rezervovaný formát cesty",
+ "path longer than the packet": "cesta dlhšia než paket",
+ "content too long": "príliš dlhý obsah",
+ "Since the last restart, every packet that arrived without an error was one this firmware could read.": "Od posledného reštartu bol každý paket prijatý bez chyby taký, ktorý tento firmvér dokázal prečítať.",
+ "Also not in the chart: {0} packet arrived without an error since the last restart, but could not be used.|Also not in the chart: {0} packets arrived without an error since the last restart, but could not be used.": "Tiež nie je v grafe: {0} paket prišiel od posledného reštartu bez chyby, no nedal sa použiť.|Tiež nie sú v grafe: {0} pakety prišli od posledného reštartu bez chyby, no nedali sa použiť.|Tiež nie je v grafe: {0} paketov prišlo od posledného reštartu bez chyby, no nedalo sa použiť.",
+ "Apart from a missing buffer, such a packet comes from another LoRa network on the same settings, from a newer firmware, or it was damaged and its checksum fitted by chance.": "Okrem chýbajúcej pamäte taký paket pochádza z inej siete LoRa s rovnakými nastaveniami, z novšieho firmvéru, alebo bol poškodený a jeho kontrolný súčet sedel náhodou.",
  "Backup of the statistics": "Záloha štatistík",
  "Everything this node has collected, as one file": "Všetko, čo tento uzol nazbieral, v jednom súbore",
  "A firmware update keeps the statistics by itself. Save the file before you erase the node completely or move to another board of the same kind.": "Aktualizácia firmvéru štatistiky zachová sama. Súbor uložte predtým, než uzol úplne vymažete alebo prejdete na inú dosku rovnakého druhu.",
