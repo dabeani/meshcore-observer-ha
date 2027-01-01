@@ -113,6 +113,10 @@ A new key makes the old one invalid. Home Assistant then asks for the new one.
 | *The repeater does not accept this key* | Create a new key on the *Smart home* page |
 | Everything is unavailable after the repeater got a new address | *Reconfigure* in the menu of the integration; discovery usually does it by itself |
 
+## What changed
+
+Every released version is listed in [CHANGELOG.md](https://github.com/dabeani/meshcore-observer-ha/blob/main/CHANGELOG.md).
+
 ## Development
 
 The integration is developed together with the firmware, in the folder `homeassistant` of

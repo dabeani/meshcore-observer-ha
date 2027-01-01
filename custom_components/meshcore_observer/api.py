@@ -58,11 +58,14 @@ class NodeApi:
             raise ApiError("unexpected answer")
         return data
 
-    async def get(self, part: str, since: int = 0) -> dict[str, Any]:
-        """One of the parts state, live, nodes, history, flows."""
+    async def get(self, part: str, since: int = 0, bands: bool = False) -> dict[str, Any]:
+        """One of the parts state, live, nodes, history, flows. bands: the panel's Radio view is open,
+        so the node also measures the noise on its radio's second band."""
         params = {"part": part}
         if since:
             params["since"] = str(since)
+        if bands:
+            params["bands"] = "1"
         return await self._request("GET", params)
 
     async def set(self, name: str, value: str = "") -> None:

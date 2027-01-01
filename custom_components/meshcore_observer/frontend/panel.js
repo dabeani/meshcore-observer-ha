@@ -137,7 +137,7 @@ class MeshcoreObserverPanel extends HTMLElement {
   }
 
   async answer(id, what, arg) {   // everything the frame can ask for
-    if (what === "get") return this.call("get", { entry_id: id, part: String(arg.part), since: Number(arg.since) || 0 });
+    if (what === "get") return this.call("get", { entry_id: id, part: String(arg.part), since: Number(arg.since) || 0, bands: arg.bands === true });
     if (what === "set") return this.call("set", { entry_id: id, name: String(arg.name), value: String(arg.value) });
     if (what === "state") {
       const n = (await this.call("nodes")).find((x) => x.entry_id === id);

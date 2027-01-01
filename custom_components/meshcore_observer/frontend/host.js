@@ -18,7 +18,7 @@ function ask(what,arg,ms){
 var replies={};
 function api(path,opts){
   var u=new URL(path,"http://x"),p=u.searchParams,ms=20000;
-  if(u.pathname==="/api/statistics")return ask("get",{part:p.get("part"),since:+p.get("since")||0},ms);
+  if(u.pathname==="/api/statistics")return ask("get",{part:p.get("part"),since:+p.get("since")||0,bands:p.get("bands")==="1"},ms);
   if(u.pathname==="/api/stats")return ask("state").then(function(s){if(!s.stats)throw new Error("no data");return s.stats});
   if(u.pathname==="/api/status")return Promise.resolve(st.status);
   if(u.pathname==="/statistics.js")return ask("lang",p.get("lang"));

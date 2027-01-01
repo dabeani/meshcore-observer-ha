@@ -90,6 +90,7 @@ def ws_nodes(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
 @websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/get", vol.Required("entry_id"): str,
     vol.Required("part"): vol.In(["live", "nodes", "history", "flows"]), vol.Optional("since", default=0): vol.All(int, vol.Range(min=0)),
+    vol.Optional("bands", default=False): bool,
 })
 @websocket_api.async_response
 async def ws_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -102,7 +103,7 @@ async def ws_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     try:
         if c is None:
             raise ApiError("not connected")
-        connection.send_result(msg["id"], await c.api.get(msg["part"], msg["since"]))
+        connection.send_result(msg["id"], await c.api.get(msg["part"], msg["since"], msg["bands"]))
     except ApiError as err:
         connection.send_error(msg["id"], "unavailable", str(err))
 
