@@ -2,6 +2,8 @@
    request goes to panel.js through a message port. Runs in a sandboxed frame without access
    to Home Assistant. */
 "use strict";
+function look(t){document.documentElement.dataset.theme=t}   // "light" or "dark", as Home Assistant has it; statistics.js follows
+look(location.hash==="#light"?"light":"dark");
 var st={cfg:null},port,calls={},count=0,lang="en";
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -32,8 +34,8 @@ function post(path,body){   // only "get NAME" and "set NAME VALUE" of the light
 }
 addEventListener("message",function first(e){
   if(e.source!==parent||!e.ports[0]||port)return;
-  port=e.ports[0];var d=e.data,s=d.state||{};
-  port.onmessage=function(m){var f=calls[m.data.id];if(f)f(m.data.error,m.data.result)};
+  port=e.ports[0];var d=e.data,s=d.state||{};look(d.theme);
+  port.onmessage=function(m){if(m.data.theme){look(m.data.theme);return}var f=calls[m.data.id];if(f)f(m.data.error,m.data.result)};
   lang=d.lang;document.documentElement.lang=lang;
   // A sandboxed frame has no storage of its own: panel.js remembers the language.
   Object.defineProperty(window,"localStorage",{value:{getItem:function(){return lang},setItem:function(k,v){lang=v;port.postMessage({what:"keep",arg:v})}}});

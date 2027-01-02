@@ -4,6 +4,10 @@ What changed in each released version of the integration. Newest version at the 
 
 The firmware for the repeater has its own changelog: https://github.com/dabeani/meshcore-observer/blob/meshcore-observer/CHANGELOG_OBSERVER.md
 
+## 1.4.9 — 2027-01-02
+
+- **Light and dark:** the panel now follows Home Assistant's theme. It was always dark; with a light theme the bar at the top and all views are light, and they change along when the theme changes. Works with every firmware version.
+
 ## 1.4.8 — 2027-01-01
 
 - Radio view of the panel: the noise of this moment as tiles at the top. "Noise now" is the noise floor on the repeater's own channel, with the value steadied over 5 minutes below it. On boards with an LR2021 a second tile shows the noise at 2.4 GHz, the chip's other band; it is measured only while the Radio view is open

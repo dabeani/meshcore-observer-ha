@@ -10,31 +10,34 @@ const KEEP = "meshcore-observer-";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(KEEP + k); localStorage.setItem(KEEP + k, v); } catch { return null; } };
 
+// Light or dark is Home Assistant's decision: see set hass().
 const CSS = `
+:host{--bg:#f4f6f8;--tx:#1a2330;--mu:#5a6880;--ln:#d8e0ea;--bar:#fff;--in:#eaeff5;--g1:#cfe2fb;--g2:#d3efeb;--f:#1a23300a;--fl:#1a23301a;--bad:#b52f2f;color-scheme:light}
+:host(.dark){--bg:#090e16;--tx:#e8eef7;--mu:#93a1b5;--ln:#22304a;--bar:#0d1522;--in:#0b1220;--g1:#1f5fae66;--g2:#0f6b6b55;--f:#ffffff0d;--fl:#ffffff1c;--bad:#ff9b9c;color-scheme:dark}
 :host{display:flex;flex-direction:column;height:calc(100vh - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));
-  height:calc(100dvh - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));box-sizing:border-box;background:#090e16;color:#e8eef7;font:14px/1.4 var(--ha-font-family-body,Roboto,system-ui,sans-serif);color-scheme:dark}
-header{position:relative;display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #22304a;overflow:hidden;flex:none;
-  background:radial-gradient(600px 160px at 12% -40%,#1f5fae66,transparent 70%),radial-gradient(500px 160px at 90% 140%,#0f6b6b55,transparent 70%),#0d1522}
-ha-menu-button{margin:-6px 0 -6px -8px;color:#e8eef7}
+  height:calc(100dvh - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--bg);color:var(--tx);font:14px/1.4 var(--ha-font-family-body,Roboto,system-ui,sans-serif)}
+header{position:relative;display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--ln);overflow:hidden;flex:none;
+  background:radial-gradient(600px 160px at 12% -40%,var(--g1),transparent 70%),radial-gradient(500px 160px at 90% 140%,var(--g2),transparent 70%),var(--bar)}
+ha-menu-button{margin:-6px 0 -6px -8px;color:var(--tx)}
 .logo{position:relative;width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#338ced,#0f8f8f);box-shadow:0 6px 20px #338ced55}
 .logo svg{width:26px;height:26px}
-.logo i{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:3px solid #0d1522;background:#93a1b5}
+.logo i{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:3px solid var(--bar);background:#93a1b5}
 .on .logo i{background:#1fc43c;animation:p 2s infinite}.bad .logo i{background:#eb6263}
 @keyframes p{0%{box-shadow:0 0 0 0 #1fc43c88}100%{box-shadow:0 0 0 11px transparent}}
 .who{min-width:0;flex:0 1 auto}
 .who b,.who select{display:block;font-family:inherit;font-weight:700;font-size:20px;line-height:1.2;letter-spacing:-.01em;color:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.who select{background:#0b1220;border:1px solid #22304a;border-radius:10px;padding:3px 8px;font-size:17px}
-.who span{display:block;color:#93a1b5;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who select{background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:3px 8px;font-size:17px}
+.who span{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .facts{display:flex;gap:8px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.f{flex:none;padding:6px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;backdrop-filter:blur(8px)}
-.f small{display:block;font-size:11px;color:#93a1b5}.f b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.f.no b{color:#ff9b9c}
+.f{flex:none;padding:6px 12px;border-radius:12px;background:var(--f);border:1px solid var(--fl);backdrop-filter:blur(8px)}
+.f small{display:block;font-size:11px;color:var(--mu)}.f b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.f.no b{color:var(--bad)}
 .act{display:flex;gap:6px;flex:none}
-.act a,.act button{width:38px;height:38px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0d;color:#e8eef7;display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s}
-.act a:hover,.act button:hover{background:#338ced;border-color:#338ced}.act svg{width:19px;height:19px}
-a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #84b9f3;outline-offset:2px}
-main{flex:1;min-height:0;position:relative}iframe{border:0;position:absolute;inset:0;width:100%;height:100%;background:#090e16}
-.msg{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#93a1b5;font-size:15px}
+.act a,.act button{width:38px;height:38px;border-radius:12px;border:1px solid var(--fl);background:var(--f);color:var(--tx);display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s}
+.act a:hover,.act button:hover{background:#338ced;border-color:#338ced;color:#fff}.act svg{width:19px;height:19px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #338ced;outline-offset:2px}
+main{flex:1;min-height:0;position:relative}iframe{border:0;position:absolute;inset:0;width:100%;height:100%;background:var(--bg)}
+.msg{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:var(--mu);font-size:15px}
 [hidden]{display:none!important}
 @media(max-width:900px){header{flex-wrap:wrap;gap:10px;padding:10px 12px}.who{flex:1}.facts{order:9;width:100%;margin:0}}
 @media(prefers-reduced-motion:reduce){.on .logo i{animation:none}}`;
@@ -54,7 +57,13 @@ class MeshcoreObserverPanel extends HTMLElement {
     this.$("select").addEventListener("change", (e) => { store("node", e.target.value); this.open(e.target.value); this.header(); });
     this.$(".act button").addEventListener("click", () => this.call("set", { entry_id: this.id_, name: "identify" }).catch(() => {}));
   }
-  set hass(h) { const first = !this._hass; this._hass = h; this.menu(); if (first && this.isConnected) this.load(); }
+  set hass(h) {
+    const first = !this._hass, dark = h.themes?.darkMode ?? matchMedia("(prefers-color-scheme:dark)").matches;
+    this._hass = h; this.menu();
+    if (dark !== this.dark) { this.dark = dark; this.classList.toggle("dark", dark); this.port?.postMessage({ theme: this.theme }); }
+    if (first && this.isConnected) this.load();
+  }
+  get theme() { return this.dark ? "dark" : "light"; }
   get hass() { return this._hass; }
   set narrow(n) { this._narrow = n; this.menu(); }
   set panel(p) { this._panel = p; if (this.waiting) this.load(); }
@@ -120,7 +129,7 @@ class MeshcoreObserverPanel extends HTMLElement {
     if (!n?.state) return;
     const { files, version } = this._panel.config, f = document.createElement("iframe");
     f.title = "MeshCore"; f.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
-    f.src = `${files}/view.html?v=${encodeURIComponent(version)}`;
+    f.src = `${files}/view.html?v=${encodeURIComponent(version)}#${this.theme}`;
     f.addEventListener("load", () => {
       if (this.frame !== f) return;
       this.port?.close();
@@ -131,7 +140,7 @@ class MeshcoreObserverPanel extends HTMLElement {
       };
       const kept = store("lang");
       // The frame is sandboxed and has no origin that could be named here; it gets no secrets.
-      f.contentWindow.postMessage({ state: n.state, lang: TEXT[kept] ? kept : this.lang, lat: c.latitude, lon: c.longitude, admin: !!this._hass.user?.is_admin }, "*", [ch.port2]);
+      f.contentWindow.postMessage({ theme: this.theme, state: n.state, lang: TEXT[kept] ? kept : this.lang, lat: c.latitude, lon: c.longitude, admin: !!this._hass.user?.is_admin }, "*", [ch.port2]);
     });
     this.frame = f; this.$("main").append(f);
   }
